@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Don Pepperoni - Ponto de Venda (PDV)</title>
+  <meta name="description" content="Sistema de Ponto de Venda e Emissão de Pedidos do Restaurante Don Pepperoni.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/jpeg" href="images/don-pepperoni-logo.jpg">
+  <link rel="stylesheet" href="css/styles.css?v=5.0">
+</head>
+<body>
+  <div class="app-layout" id="appLayout">
+    <!-- SIDEBAR RETRÁTIL À ESQUERDA -->
+    <aside class="app-sidebar" id="appSidebar">
+      <!-- CABEÇALHO DA SIDEBAR: LOGO, NOME E BOTÃO DE RECOLHER -->
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <div class="sidebar-logo-box">
+            <img src="images/don-pepperoni-logo.jpg" alt="Don Pepperoni" class="sidebar-logo-img">
+          </div>
+          <div class="sidebar-brand-info">
+            <h2 class="sidebar-brand-title">Don Pepperoni</h2>
+            <span class="sidebar-brand-sub">Restaurante</span>
+          </div>
+        </div>
+        <button type="button" class="btn-sidebar-collapse" id="btnSidebarCollapse" title="Recolher ou Expandir Menu Lateral">
+          <span class="collapse-icon" id="sidebarCollapseIcon">◀</span>
+        </button>
+      </div>
+
+      <!-- NAVEGAÇÃO E ITENS DO MENU -->
+      <div class="sidebar-scroll-area">
+        <div class="sidebar-group-title">VENDAS &amp; ATENDIMENTO</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-nav-item active" id="sideNavPdv" data-tooltip="Balcão / PDV">
+            <span class="side-icon">🛒</span>
+            <span class="side-label">Balcão / PDV</span>
+          </button>
+          <button type="button" class="sidebar-nav-item" id="sideNavOrders" data-tooltip="Pedidos Realizados">
+            <span class="side-icon">📋</span>
+            <span class="side-label">Pedidos Realizados</span>
+            <span class="sidebar-badge" id="sideOrdersBadge">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-group-title">CADASTROS &amp; GESTÃO</div>
+        <nav class="sidebar-nav">
+          <button type="button" class="sidebar-nav-item" id="sideNavCategories" data-tooltip="Gestão de Categorias">
+            <span class="side-icon">📁</span>
+            <span class="side-label">Categorias</span>
+          </button>
+          <button type="button" class="sidebar-nav-item" id="sideNavProducts" data-tooltip="Gestão de Produtos">
+            <span class="side-icon">📦</span>
+            <span class="side-label">Produtos</span>
+          </button>
+          <button type="button" class="sidebar-nav-item" id="sideNavUsers" data-tooltip="Usuários e Permissões">
+            <span class="side-icon">👥</span>
+            <span class="side-label">Usuários &amp; Acessos</span>
+          </button>
+          <a href="/docs/Manual_do_Usuario_DonPepperoni.pdf" target="_blank" class="sidebar-nav-item" id="sideNavDocs" data-tooltip="Manual do Usuário em PDF" style="text-decoration: none;">
+            <span class="side-icon">📖</span>
+            <span class="side-label">Manual do Usuário</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- RODAPÉ DA SIDEBAR: OPERADOR LOGADO & LOGOUT -->
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card" id="sideUserBox">
+          <div class="sidebar-user-avatar">👤</div>
+          <div class="sidebar-user-meta">
+            <span class="sidebar-user-name" id="sideUserName">Operador</span>
+            <span class="sidebar-user-role" id="sideUserRole">ADMIN</span>
+          </div>
+        </div>
+        <button type="button" class="btn-sidebar-logout" id="sideBtnLogout" title="Sair do Sistema" data-tooltip="Sair do Sistema">
+          <span class="side-logout-icon">🚪</span>
+          <span class="side-logout-text">Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- BACKDROP PARA FECHAR GAVETA NO CELULAR -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- CONTEÚDO PRINCIPAL (ÁREA DIREITA) -->
+    <div class="app-main-wrapper" id="appMainWrapper">
+      <!-- CABEÇALHO SUPERIOR COMPACTO (TOP-HEADER) -->
+      <header class="top-header">
+        <div class="top-header-left">
+          <button type="button" class="btn-hamburger" id="btnToggleSidebar" title="Abrir / Recolher Menu Lateral">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+          </button>
+          <div class="header-current-view" id="headerCurrentView">
+            <span class="view-icon" id="headerViewIcon">🛒</span>
+            <div class="view-text-wrap">
+              <span class="view-subtitle">Don Pepperoni</span>
+              <span class="view-title" id="headerViewTitle">Balcão / PDV</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CONTROLES DO TOPO: STATUS, RELÓGIO E IDENTIFICAÇÃO -->
+        <div class="header-controls">
+          <!-- 
+          <div class="system-status" id="systemStatus">
+            <span class="status-dot"></span>
+            <span class="status-label">Online</span>
+          </div>
+           -->
+          <div class="clock-display" id="clockDisplay">--:--:--</div>
+
+          <a href="/docs/Manual_do_Usuario_DonPepperoni.pdf" target="_blank" class="btn-header-doc" id="btnHeaderDoc" title="Abrir Manual do Usuário em PDF">
+            <span>📖</span> Manual do Usuário (PDF)
+          </a>
+
+          <div class="user-profile-badge" id="userProfileBadge">
+            <span class="user-avatar-icon">👤</span>
+            <div class="user-badge-info">
+              <span class="user-badge-name" id="userBadgeName">Operador</span>
+              <span class="user-badge-role" id="userBadgeRole">ADMIN</span>
+            </div>
+            <button type="button" class="btn-logout" id="btnLogout" title="Sair do Sistema">
+              <span class="logout-icon">🚪</span> Sair
+            </button>
+          </div>
+        </div>
+      </header>
+
+    <!-- ÁREA PRINCIPAL DO PDV -->
+    <main class="main-content" id="pdvView">
+      <!-- CABEÇALHO DO CATÁLOGO: BUSCA -->
+      <div class="catalog-search-wrapper" id="catalogSearchWrapper">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Pesquisar produto por nome ou código..." autocomplete="off">
+          <button class="clear-search" id="clearSearchBtn" title="Limpar busca">&times;</button>
+        </div>
+      </div>
+
+      <!-- BARRA DE CATEGORIAS SUSPENSA / FIXA NO TOPO (MÓVEL & DESKTOP) -->
+      <div class="categories-sticky-wrapper" id="categoriesStickyWrapper">
+        <div class="categories-bar" id="categoriesBar">
+          <button class="category-pill active" data-category-id="all">
+            Todas <span class="badge" id="badgeAll">0</span>
+          </button>
+          <!-- Categorias dinâmicas injetadas via JS -->
+        </div>
+      </div>
+
+      <!-- PAINEL ESQUERDO: GRADE DE PRODUTOS -->
+      <section class="catalog-section">
+        <div class="products-container">
+          <div class="products-grid" id="productsGrid">
+            <!-- Cards de produtos injetados via JS -->
+          </div>
+          <div class="empty-catalog" id="emptyCatalog" style="display: none;">
+            <div class="empty-icon">🍽️</div>
+            <h3>Nenhum produto encontrado</h3>
+            <p>Tente ajustar sua busca ou categoria selecionada.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAINEL DIREITO: COMANDA / CARRINHO / CHECKOUT -->
+      <aside class="order-sidebar" id="orderSidebar">
+        <div class="order-header">
+          <div class="order-title-wrap">
+            <h2>Comanda Atual</h2>
+            <span class="order-counter" id="orderItemCount">0 itens</span>
+          </div>
+          <div class="order-header-actions">
+            <button type="button" class="btn-toggle-expand" id="btnToggleExpandCart" title="Expandir Comanda para Visualizar Melhor (Computador)">
+              <span class="expand-icon" id="expandCartIcon">⛶</span>
+              <span class="expand-text" id="expandCartText">Expandir</span>
+            </button>
+            <button class="btn-ghost" id="btnClearCart" title="Limpar Comanda">Limpar</button>
+          </div>
+        </div>
+
+        <!-- BOTÃO DE ACESSO RÁPIDO AO MENU SUSPENSO DE CATEGORIAS (CELULAR) -->
+        <div class="cart-quick-category-bar" id="cartQuickCategoryBar">
+          <button type="button" class="btn-quick-cat-menu" id="btnQuickCatMenu">
+            <div class="btn-quick-cat-left">
+              <span class="quick-cat-icon">➕</span>
+              <span class="quick-cat-title">Adicionar mais produtos</span>
+            </div>
+            <span class="quick-cat-pill">Menu de Categorias ▾</span>
+          </button>
+        </div>
+
+        <!-- LISTA DE ITENS DA COMANDA -->
+        <div class="order-items-list" id="orderItemsList">
+          <div class="cart-empty-state" id="cartEmptyState">
+            <div class="cart-empty-icon">🛒</div>
+            <p class="cart-empty-title">Nenhum item adicionado</p>
+            <p class="cart-empty-subtitle">Selecione os produtos ao lado para iniciar a venda.</p>
+          </div>
+        </div>
+
+        <!-- SEÇÃO DE FECHAMENTO & PAGAMENTO -->
+        <div class="checkout-footer" id="checkoutFooter">
+          <div class="checkout-footer-fields">
+            <!-- BLOCO 1: NOME DO CLIENTE, CPF E DESCONTO -->
+            <div class="checkout-client-inputs-wrap">
+              <!-- MESA / COMANDA E NOME DO CLIENTE -->
+              <div class="checkout-inputs-row">
+                <!-- 
+                <div class="form-group-compact flex-mesa">
+                  <label for="inputMesaComanda">🪑 Mesa / Comanda</label>
+                  <input type="text" id="inputMesaComanda" placeholder="Ex: Mesa 04, Comanda 12..." maxlength="50" autocomplete="off">
+                </div>
+                 -->
+                <div class="form-group-compact flex-client-name">
+                  <label for="inputClientName">📢 Nome do Cliente / Chamada</label>
+                  <input type="text" id="inputClientName" placeholder="Ex: Marcelo, Ana..." maxlength="100" autocomplete="off">
+                </div>
+              </div>
+
+              <!-- CPF / CNPJ & DESCONTO -->
+              <div class="checkout-inputs-row">
+                <div class="form-group-compact flex-cpf">
+                  <label for="inputCpfCnpj">CPF / CNPJ (Opcional)</label>
+                  <input type="text" id="inputCpfCnpj" placeholder="000.000.000-00" maxlength="18" autocomplete="off">
+                </div>
+                <div class="form-group-compact flex-discount">
+                  <label for="inputDiscount">Desconto (R$)</label>
+                  <div class="discount-input-box">
+                    <span class="discount-prefix">R$</span>
+                    <input type="number" id="inputDiscount" min="0" step="0.50" placeholder="0,00" autocomplete="off">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BLOCO 2: FORMA DE PAGAMENTO & RESUMO DE TOTAIS -->
+            <div class="checkout-pay-totals-wrap" id="checkoutPayTotalsWrap">
+              <!-- FORMA DE PAGAMENTO -->
+              <div class="payment-method-group" id="cartPaymentMethodGroup">
+                <label class="section-label">Forma de Pagamento (Balcão Direto)</label>
+                <div class="payment-options-grid">
+                  <button type="button" class="btn-payment active" data-method="PIX">
+                    <span class="pay-icon">⚡</span> PIX
+                  </button>
+                  <button type="button" class="btn-payment" data-method="Cartão de Crédito">
+                    <span class="pay-icon">💳</span> Crédito
+                  </button>
+                  <button type="button" class="btn-payment" data-method="Cartão de Débito">
+                    <span class="pay-icon">🏦</span> Débito
+                  </button>
+                  <button type="button" class="btn-payment" data-method="Dinheiro">
+                    <span class="pay-icon">💵</span> Dinheiro
+                  </button>
+                </div>
+
+                <!-- OPÇÕES EM DINHEIRO: TROCO NO CARRINHO (BALCÃO) -->
+                <div class="cart-cash-calc" id="cartCashCalcWrap" style="display: none;">
+                  <div class="cash-calc-grid">
+                    <div class="cash-input-field">
+                      <label for="inputCartCashReceived">💵 Dinheiro Recebido</label>
+                      <div class="discount-input-box">
+                        <span class="discount-prefix">R$</span>
+                        <input type="number" id="inputCartCashReceived" placeholder="0,00" step="0.50" min="0" autocomplete="off">
+                      </div>
+                    </div>
+                    <div class="cash-change-display">
+                      <label>Troco a Devolver</label>
+                      <div class="change-amount" id="cartCashChange">R$ 0,00</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RESUMO DE TOTAIS -->
+              <div class="order-summary">
+                <div class="summary-row">
+                  <span>Subtotal</span>
+                  <span id="summarySubtotal">R$ 0,00</span>
+                </div>
+                <div class="summary-row discount-row" id="rowSummaryDiscount" style="display: none;">
+                  <span>Desconto (-)</span>
+                  <span class="discount-value" id="summaryDiscount">- R$ 0,00</span>
+                </div>
+                <div class="summary-row total-row">
+                  <span>Total a Pagar</span>
+                  <span class="total-value" id="summaryTotal">R$ 0,00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AÇÕES DE FECHAMENTO DO PEDIDO -->
+          <div class="cart-checkout-actions" id="cartCheckoutActions">
+            <!-- BOTÃO 1: FINALIZAR VENDA IMEDIATA (CAIXA / ADMIN) -->
+            <button class="btn-submit-order" id="btnSubmitOrder" type="button" disabled title="Finalizar venda e receber pagamento imediatamente no caixa">
+              <span class="btn-text">⚡ Finalizar Venda &bull; R$ 0,00</span>
+            </button>
+
+            <!-- BOTÃO 2: SALVAR PEDIDO PENDENTE / COMANDA / MESA -->
+            <button class="btn-save-pending" id="btnSavePendingOrder" type="button" disabled title="Salvar pedido para cobrança posterior ou consumo em mesa">
+              <span class="btn-text" id="btnSavePendingText">📝 Salvar Pedido (Aguardando Caixa)</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- TELA DE PEDIDOS REALIZADOS (HISTÓRICO & GESTÃO) -->
+    <section class="orders-view-section" id="ordersViewSection" style="display: none;">
+      <div class="orders-view-inner">
+        <!-- CARDS DE MÉTRICAS (KPIS DO DIA) -->
+        <div class="kpi-grid">
+          <div class="kpi-card" id="kpiCardRevenue">
+            <div class="kpi-icon-wrap icon-money">💰</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Faturamento Total</span>
+              <span class="kpi-val" id="kpiTotalRevenue">R$ 0,00</span>
+            </div>
+          </div>
+          <div class="kpi-card" id="kpiCardOrders">
+            <div class="kpi-icon-wrap icon-orders">🧾</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Pedidos Realizados</span>
+              <span class="kpi-val" id="kpiTotalOrders">0</span>
+            </div>
+          </div>
+          <div class="kpi-card" id="kpiCardAvgTicket">
+            <div class="kpi-icon-wrap icon-avg">📊</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Ticket Médio</span>
+              <span class="kpi-val" id="kpiAvgTicket">R$ 0,00</span>
+            </div>
+          </div>
+          <div class="kpi-card" id="kpiCardTopPayment">
+            <div class="kpi-icon-wrap icon-pay">💳</div>
+            <div class="kpi-info">
+              <span class="kpi-label">Mais Utilizado</span>
+              <span class="kpi-val" id="kpiTopPayment">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRA DE PESQUISA & FILTROS DE PEDIDOS -->
+        <div class="orders-toolbar">
+          <div class="orders-search-wrap">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="ordersSearchInput" placeholder="Buscar por Nome do Cliente, Senha, ID ou CPF..." autocomplete="off">
+          </div>
+
+          <div class="orders-filters-wrap">
+            <!-- FILTRO POR DATA (PRESETS E INTERVALO) -->
+            <div class="orders-date-filter-group" id="ordersDateFilterGroup">
+              <span class="date-filter-icon">📅</span>
+              <select id="ordersDatePreset" class="select-filter" title="Filtrar por período de data">
+                <option value="TODAY">Hoje</option>
+                <option value="YESTERDAY">Ontem</option>
+                <option value="LAST_7_DAYS">Últimos 7 dias</option>
+                <option value="THIS_MONTH">Mês Atual</option>
+                <option value="ALL">Todas as Datas</option>
+                <option value="CUSTOM">Personalizado...</option>
+              </select>
+
+              <div class="orders-custom-date-wrap" id="ordersCustomDateWrap" style="display: none;">
+                <input type="date" id="ordersDateStart" class="input-date" title="Data Inicial">
+                <span class="date-sep">até</span>
+                <input type="date" id="ordersDateEnd" class="input-date" title="Data Final">
+              </div>
+            </div>
+
+            <!-- FILTRO POR STATUS DO PEDIDO -->
+            <select id="ordersStatusFilter" class="select-filter" title="Filtrar por status do pedido">
+              <option value="ALL">Todos os Status</option>
+              <option value="PENDENTE">🕒 Aguardando Pagamento</option>
+              <option value="FINALIZADO">✅ Finalizados / Pagos</option>
+              <option value="CANCELADO">❌ Cancelados</option>
+            </select>
+
+            <!-- FILTRO POR FORMA DE PAGAMENTO -->
+            <select id="ordersPaymentFilter" class="select-filter">
+              <option value="ALL">Todas as Formas de Pagto</option>
+              <option value="PIX">PIX</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+
+            <button class="btn-secondary" id="btnRefreshOrders" type="button" title="Atualizar Lista de Pedidos">
+              <span class="icon">🔄</span> Atualizar
+            </button>
+
+            <button class="btn-secondary btn-test-data" id="btnGenerateTestData" type="button" title="Gerar dados históricos de vendas para testes (Hoje, Ontem, Últimos 7 dias, Mês Atual e Anterior)">
+              <span class="icon">📊</span> Gerar Vendas de Teste
+            </button>
+          </div>
+        </div>
+
+        <!-- TABELA DE PEDIDOS -->
+        <div class="orders-table-container">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th style="width: 125px;" class="th-sortable" id="thSortId" data-sort="id" title="Clique para ordenar por Senha / ID">
+                  <div class="th-sort-content">
+                    <span>Senha / ID</span>
+                    <span class="sort-icon" id="sortIconId">⇅</span>
+                  </div>
+                </th>
+                <th style="width: 155px;" class="th-sortable th-sort-active" id="thSortDataHora" data-sort="dataHora" title="Clique para ordenar por Data e Hora">
+                  <div class="th-sort-content">
+                    <span>Data &bull; Hora</span>
+                    <span class="sort-icon" id="sortIconDataHora">▼</span>
+                  </div>
+                </th>
+                <th style="width: 175px;">Cliente / Mesa</th>
+                <th>Itens do Pedido & Acompanhamentos</th>
+                <th style="width: 145px;" id="thOrderStatus">Status</th>
+                <th style="width: 140px;" id="thOrderPayment">Forma Pagto</th>
+                <th style="width: 135px; text-align: right;" class="th-sortable th-sortable-right" id="thSortTotal" data-sort="total" title="Clique para ordenar por Valor Total">
+                  <div class="th-sort-content th-sort-content-right">
+                    <span>Total</span>
+                    <span class="sort-icon" id="sortIconTotal">⇅</span>
+                  </div>
+                </th>
+                <th style="width: 190px; text-align: center;" id="thOrderActions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <!-- Linhas injetadas via JS -->
+            </tbody>
+          </table>
+
+          <div class="empty-orders-state" id="emptyOrdersState" style="display: none;">
+            <div class="empty-icon">📋</div>
+            <h3>Nenhum pedido encontrado</h3>
+            <p>Nenhuma venda registrada até o momento ou nenhum pedido corresponde aos filtros.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div> <!-- .app-main-wrapper -->
+  </div> <!-- .app-layout -->
+
+    <!-- MODAL DE CUPOM TÉRMICO / SUCESSO -->
+    <div class="modal-overlay" id="receiptModal" style="display: none;">
+      <div class="modal-card receipt-card">
+        <div class="modal-header-actions">
+          <div class="badge-success-tag">Venda Realizada com Sucesso!</div>
+          <button class="btn-close-modal" id="btnCloseReceiptModal">&times;</button>
+        </div>
+
+        <!-- SIMULADOR VISUAL DE CUPOM ESC/POS DE 48 COLUNAS -->
+        <div class="thermal-receipt-paper" id="thermalReceiptPaper">
+          <div class="receipt-cut-edge top"></div>
+          <div class="receipt-content">
+            <div class="rc-header">
+              <div class="rc-logo-wrap">
+                <img src="images/don-pepperoni-logo.jpg" alt="Don Pepperoni" class="rc-logo-img">
+              </div>
+              <div class="rc-title">Don Pepperoni - Polo</div>
+              <div class="rc-cnpj">CNPJ: 32.597.996/0001-50</div>
+              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-subtitle">** FICHA DE PEDIDO **</div>
+              <div class="rc-row" id="rcDateTimeRow">
+                <span></span>
+                <span id="rcDateTime">08/Set - 23:30</span>
+              </div>
+            </div>
+
+            <div class="rc-ticket-callout">
+              <span class="ticket-label">SENHA DE ATENDIMENTO</span>
+              <span class="ticket-number" id="rcSenha">#000</span>
+              <div class="rc-client-call-tag" id="rcClientCallTag" style="display: none;">
+                CHAMAR: <strong id="rcClientCallName"></strong>
+              </div>
+              <span class="ticket-id" id="rcOrderId">ID Pedido: 000</span>
+            </div>
+
+            <div class="rc-divider">------------------------------------------------</div>
+            <div class="rc-customer" id="rcCustomerRow" style="display: none;">
+              <div id="rcCustomerNameWrap" style="display: none;">
+                <span>Cliente: </span><strong id="rcCustomerName"></strong>
+              </div>
+              <div id="rcCustomerDocWrap" style="display: none;">
+                <span>CPF/CNPJ: </span><span id="rcCustomerDoc"></span>
+              </div>
+              <div class="rc-divider">------------------------------------------------</div>
+            </div>
+
+            <div class="rc-table-head">
+              <span class="col-qt">Qt.</span>
+              <span class="col-desc">Descrição</span>
+              <span class="col-val">Valor</span>
+            </div>
+            <div class="rc-divider">------------------------------------------------</div>
+
+            <div class="rc-items-body" id="rcItemsBody">
+              <!-- Linhas do cupom geradas dinamicamente -->
+            </div>
+
+            <div class="rc-divider">------------------------------------------------</div>
+            <div class="rc-totals">
+              <div class="rc-row" id="rcSubtotalRow" style="display: none;">
+                <span>Subtotal:</span>
+                <span id="rcSubtotalVal">R$ 0,00</span>
+              </div>
+              <div class="rc-row" id="rcDiscountRow" style="display: none; color: #15803d; font-weight: 700;">
+                <span>Desconto:</span>
+                <span id="rcDiscountVal">- R$ 0,00</span>
+              </div>
+              <div class="rc-row total-big">
+                <span>TOTAL (=)</span>
+                <span id="rcTotalVal">R$ 0,00</span>
+              </div>
+              <div class="rc-row">
+                <span>Forma Pagto:</span>
+                <span id="rcPaymentMethod">PIX</span>
+              </div>
+            </div>
+            <div class="rc-divider">------------------------------------------------</div>
+            <div class="rc-footer-message">
+              Obrigado pela preferência!<br>
+              Acompanhe seu pedido pelo painel de senhas.
+            </div>
+          </div>
+          <div class="receipt-cut-edge bottom"></div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button class="btn-print" id="btnPrintReceipt">
+            <span class="icon">🖨️</span> Imprimir Cupom
+          </button>
+          <button class="btn-primary" id="btnNewSale">
+            <span class="icon">✨</span> Novo Pedido
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE GESTÃO E EDIÇÃO DE PRODUTOS -->
+    <div class="modal-overlay" id="modalProducts" style="display: none;">
+      <div class="modal-card modal-products-card">
+        <div class="modal-header">
+          <div class="modal-header-title">
+            <h3>📦 Gestão de Produtos</h3>
+            <span class="prod-counter-badge" id="prodModalBadge">0 produtos</span>
+          </div>
+          <button class="btn-close-modal" id="btnCloseProductsModal" title="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-body prod-modal-body">
+          <!-- FORMULÁRIO RÁPIDO (CRIAR OU EDITAR PRODUTO) -->
+          <div class="prod-form-box" id="prodFormBox">
+            <div class="prod-form-title-row">
+              <span class="prod-form-subtitle" id="prodFormActionTitle">Cadastrar Novo Produto</span>
+              <button type="button" class="btn-cancel-edit-prod" id="btnCancelEditProd" style="display: none;">
+                ✕ Cancelar Edição
+              </button>
+            </div>
+            <form id="formProduct" class="prod-form-vertical">
+              <input type="hidden" id="prodEditId" value="">
+              
+              <div class="form-group">
+                <label for="prodNome">Nome do Produto *</label>
+                <input type="text" id="prodNome" required placeholder="Ex: Pizza Quatro Estações, Risoto..." maxlength="120" autocomplete="off">
+              </div>
+
+              <div class="prod-form-row">
+                <div class="form-group">
+                  <label for="prodPreco">Preço Base (R$) *</label>
+                  <input type="number" id="prodPreco" step="0.01" min="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                  <label for="prodCategoria">Categoria *</label>
+                  <select id="prodCategoria" required>
+                    <option value="">Selecione a categoria...</option>
+                    <!-- Preenchido via JS -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="prod-form-actions-bar">
+                <div class="prod-left-actions">
+                  <button type="button" class="btn-new-prod-clear" id="btnNewProdMode" title="Iniciar cadastro de novo produto">
+                    ＋ Novo Produto
+                  </button>
+                  <button type="button" class="btn-danger-outline" id="btnDeleteProd" style="display: none;" title="Excluir este produto">
+                    🗑️ Excluir Produto
+                  </button>
+                </div>
+                <button type="submit" class="btn-primary btn-save-prod" id="btnSubmitProd">
+                  <span id="btnSubmitProdText">+ Cadastrar Produto</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- LISTA DE PRODUTOS CADASTRADOS -->
+          <div class="prod-list-container">
+            <div class="prod-list-header-row">
+              <div class="prod-list-title-wrap">
+                <span class="prod-list-title">Produtos do Cardápio</span>
+                <span class="prod-list-hint">💡 Selecione um produto abaixo para visualizar e editar os dados</span>
+              </div>
+              <div class="prod-list-filters">
+                <div class="prod-search-box">
+                  <span class="prod-search-icon">🔍</span>
+                  <input type="text" id="inputSearchProdModal" placeholder="Buscar por nome..." autocomplete="off">
+                </div>
+                <select id="selectCatFilterProdModal" class="prod-cat-filter-select">
+                  <option value="all">Todas as Categorias</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="prod-table-wrap">
+              <table class="prod-table">
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th style="text-align: right;">Preço Base</th>
+                    <th style="text-align: right;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="prodTableBody">
+                  <!-- Injetado via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-prod">
+          <button type="button" class="btn-secondary" id="btnCloseProductsModalFooter">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE GESTÃO E EDIÇÃO DE CATEGORIAS -->
+    <div class="modal-overlay" id="modalCategories" style="display: none;">
+      <div class="modal-card modal-categories-card">
+        <div class="modal-header">
+          <div class="modal-header-title">
+            <h3>📁 Gestão de Categorias</h3>
+            <span class="cat-counter-badge" id="catModalBadge">0 categorias</span>
+          </div>
+          <button class="btn-close-modal" id="btnCloseCatModal" title="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-body cat-modal-body">
+          <!-- FORMULÁRIO RÁPIDO (CRIAR OU EDITAR) -->
+          <div class="cat-form-box" id="catFormBox">
+            <div class="cat-form-title-row">
+              <span class="cat-form-subtitle" id="catFormActionTitle">Cadastrar Nova Categoria</span>
+              <button type="button" class="btn-cancel-edit-cat" id="btnCancelEditCat" style="display: none;">
+                ✕ Cancelar Edição
+              </button>
+            </div>
+            <form id="formCategory" class="cat-form-vertical">
+              <input type="hidden" id="catEditId" value="">
+              <div class="cat-form-inline">
+                <div class="cat-input-group">
+                  <input type="text" id="catNomeInput" placeholder="Ex: Sobremesas, Bebidas Especiais..." required maxlength="80" autocomplete="off">
+                </div>
+                <button type="submit" class="btn-primary btn-save-cat" id="btnSubmitCat">
+                  <span id="btnSubmitCatText">+ Adicionar Categoria</span>
+                </button>
+              </div>
+
+              <!-- SELETOR DE MÚLTIPLOS ACOMPANHAMENTOS DA CATEGORIA (EXIBIDO AO CLICAR EM UMA CATEGORIA) -->
+              <div class="cat-acomp-selection-section" id="catAcompSelectionSection" style="display: none;">
+                <div class="cat-acomp-header">
+                  <span class="cat-acomp-title" id="catAcompSectionTitle">🥗 Acompanhamentos da Categoria</span>
+                  <span class="cat-acomp-count-badge" id="catAcompSelectedCount">0 selecionados</span>
+                </div>
+                <p class="cat-acomp-hint">
+                  Marque ou desmarque os acompanhamentos que o cliente poderá escolher para os pratos desta categoria:
+                </p>
+
+                <div class="cat-acomp-chips-grid" id="catAcompChipsContainer">
+                  <!-- Chips gerados via JS -->
+                </div>
+
+                <div class="cat-quick-new-acomp-row">
+                  <input type="text" id="inputQuickNewAcomp" placeholder="Cadastrar novo acompanhamento (ex: Batata Rústica, Purê de Mandioquinha)..." maxlength="60" autocomplete="off">
+                  <button type="button" class="btn-quick-add-acomp" id="btnQuickAddAcomp">
+                    <span>+</span> Criar & Incluir
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- LISTA DE CATEGORIAS CADASTRADAS -->
+          <div class="cat-list-container">
+            <div class="cat-list-header-row">
+              <span class="cat-list-title">Categorias do Cardápio</span>
+              <span class="cat-list-hint">💡 Clique em qualquer categoria para selecionar e editar seus acompanhamentos</span>
+            </div>
+            <div class="cat-table-wrap">
+              <table class="cat-table">
+                <thead>
+                  <tr>
+                    <th>Categoria</th>
+                    <th style="text-align: center;">Pratos</th>
+                    <th>Acompanhamentos Vinculados</th>
+                    <th style="text-align: right;">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="catTableBody">
+                  <!-- Linhas injetadas via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-cat">
+          <button type="button" class="btn-secondary" id="btnCloseCatModalFooter">Fechar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO DE VENDA / PEDIDO -->
+    <div class="modal-overlay" id="modalEditOrder" style="display: none;">
+      <div class="modal-card edit-order-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-subtitle">GESTÃO DE VENDAS</span>
+            <h3 id="editOrderModalTitle">✏️ Editar Pedido #000</h3>
+          </div>
+          <button class="btn-close-modal" id="btnCloseEditOrderModal">&times;</button>
+        </div>
+
+        <div class="edit-order-body">
+          <!-- SEÇÃO 1: DADOS DO CLIENTE & PAGAMENTO -->
+          <div class="edit-order-section">
+            <div class="edit-section-title">Dados de Atendimento & Pagamento</div>
+            <div class="edit-order-grid-3">
+               <!--
+              <div class="form-group">
+                <label for="editOrderMesaComanda">🪑 Mesa / Comanda</label>
+                <input type="text" id="editOrderMesaComanda" placeholder="Ex: Mesa 04, Comanda 12..." maxlength="50" autocomplete="off">
+              </div>
+              -->
+              <div class="form-group">
+                <label for="editOrderClientName">📢 Nome do Cliente / Chamada</label>
+                <input type="text" id="editOrderClientName" placeholder="Ex: Marcelo, Ana..." maxlength="100" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="editOrderCpfCnpj">CPF / CNPJ (Opcional)</label>
+                <input type="text" id="editOrderCpfCnpj" placeholder="000.000.000-00" maxlength="18" autocomplete="off">
+              </div>
+            </div>
+
+            <div class="edit-order-grid-3" style="margin-top: 0.75rem;">
+              <div class="form-group">
+                <label for="editOrderStatus">Status do Pedido</label>
+                <select id="editOrderStatus" class="select-filter" style="width: 100%; height: 42px;">
+                  <option value="PENDENTE">🕒 Aguardando Pagamento</option>
+                  <option value="FINALIZADO">✅ Finalizado / Pago</option>
+                  <option value="CANCELADO">❌ Cancelado</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="section-label">Forma de Pagamento</label>
+                <div class="edit-payment-options" id="editPaymentOptions">
+                  <button type="button" class="btn-edit-pay active" data-method="PIX">⚡ PIX</button>
+                  <button type="button" class="btn-edit-pay" data-method="Cartão de Crédito">💳 Crédito</button>
+                  <button type="button" class="btn-edit-pay" data-method="Cartão de Débito">🏦 Débito</button>
+                  <button type="button" class="btn-edit-pay" data-method="Dinheiro">💵 Dinheiro</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="editOrderDiscount">Desconto (R$)</label>
+                <div class="discount-input-box">
+                  <span class="discount-prefix">R$</span>
+                  <input type="number" id="editOrderDiscount" min="0" step="0.50" placeholder="0,00" autocomplete="off">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEÇÃO 2: ITENS DO PEDIDO -->
+          <div class="edit-order-section">
+            <div class="edit-section-header">
+              <div class="edit-section-title">Pratos e Acompanhamentos do Pedido</div>
+              <span class="edit-items-count" id="editOrderItemsCount">0 itens</span>
+            </div>
+
+            <!-- LISTA DE ITENS EM EDIÇÃO -->
+            <div class="edit-order-items-list" id="editOrderItemsList">
+              <!-- Injetado dinamicamente via JS -->
+            </div>
+
+            <!-- ADICIONAR NOVO PRATO AO PEDIDO -->
+            <div class="edit-add-item-bar">
+              <select id="editAddProductSelect" class="edit-product-select">
+                <option value="">+ Selecione um produto para acrescentar ao pedido...</option>
+              </select>
+              <button type="button" class="btn-secondary" id="btnAddItemToEditOrder">
+                + Adicionar Item
+              </button>
+            </div>
+          </div>
+
+          <!-- SEÇÃO 3: RESUMO FINANCEIRO ATUALIZADO -->
+          <div class="edit-order-summary-box">
+            <div class="summary-row">
+              <span>Subtotal dos Itens:</span>
+              <span id="editSummarySubtotal">R$ 0,00</span>
+            </div>
+            <div class="summary-row" id="editRowDiscount" style="display: none; color: var(--emerald);">
+              <span>Desconto Aplicado (-):</span>
+              <span id="editSummaryDiscount">- R$ 0,00</span>
+            </div>
+            <div class="summary-row total-big">
+              <span>Total a Pagar Atualizado:</span>
+              <span class="total-highlight" id="editSummaryTotal">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-ghost" id="btnCancelEditOrder">Cancelar</button>
+          <button type="button" class="btn-primary" id="btnSaveEditOrder">
+            <span>💾</span> Salvar Alterações
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE REMOÇÃO DE ITEM DA COMANDA -->
+    <div class="modal-overlay" id="modalConfirmRemove" style="display: none;">
+      <div class="modal-card modal-confirm-card">
+        <div class="confirm-icon-wrap">
+          <span class="confirm-icon">🗑️</span>
+        </div>
+        <h3 class="confirm-title">Remover Item da Comanda?</h3>
+        <p class="confirm-message" id="confirmRemoveMessage">
+          Deseja realmente remover este item da comanda?
+        </p>
+        <div class="confirm-modal-actions">
+          <button type="button" class="btn-ghost" id="btnCancelRemoveItem">
+            Cancelar
+          </button>
+          <button type="button" class="btn-danger-confirm" id="btnConfirmRemoveItem">
+            <span>🗑️</span> Sim, Remover
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE LOGOUT / SAIR DO SISTEMA -->
+    <div class="modal-overlay" id="modalConfirmLogout" style="display: none;">
+      <div class="modal-card modal-confirm-card modal-confirm-logout-card">
+        <div class="confirm-icon-wrap confirm-icon-logout">
+          <span class="confirm-icon">🚪</span>
+        </div>
+        <h3 class="confirm-title">Encerrar Sessão?</h3>
+        <p class="confirm-message">
+          Deseja realmente sair do sistema <strong>Don Pepperoni</strong>? Você precisará informar suas credenciais novamente para acessar.
+        </p>
+        <div class="confirm-modal-actions">
+          <button type="button" class="btn-ghost" id="btnCancelLogout">
+            Cancelar
+          </button>
+          <button type="button" class="btn-danger-confirm" id="btnConfirmLogout">
+            <span>🚪</span> Sim, Sair
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE RECEBIMENTO & FINALIZAÇÃO PELO CAIXA -->
+    <div class="modal-overlay" id="modalReceivePayment" style="display: none;">
+      <div class="modal-card receive-payment-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <span class="modal-subtitle">CAIXA &bull; RECEBER PEDIDO PENDENTE</span>
+            <h3 id="receiveModalTitle">💲 Receber Pedido #000</h3>
+          </div>
+          <button class="btn-close-modal" id="btnCloseReceiveModal">&times;</button>
+        </div>
+
+        <div class="receive-modal-body">
+          <!-- CABEÇALHO DO PEDIDO PENDENTE -->
+          <div class="receive-order-header-info">
+            <div class="ro-badge-ticket">
+              <span class="ro-label">SENHA</span>
+              <span class="ro-ticket-num" id="receiveOrderTicket">#000</span>
+              <span class="ro-order-id" id="receiveOrderId">ID: 0</span>
+            </div>
+            <div class="ro-details">
+              <div class="ro-client-line">
+                <span class="ro-mesa-badge" id="receiveOrderMesa">🪑 Mesa: -</span>
+                <strong class="ro-client-name" id="receiveOrderClient">Cliente: -</strong>
+              </div>
+              <div class="ro-doc-line" id="receiveOrderDocLine" style="display: none;">
+                <span>CPF/CNPJ: </span><span id="receiveOrderDoc">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RESUMO DOS ITENS -->
+          <div class="receive-items-summary">
+            <div class="section-label">Itens do Pedido</div>
+            <div class="receive-items-list" id="receiveItemsList">
+              <!-- Injetado via JS -->
+            </div>
+          </div>
+
+          <!-- SELEÇÃO DE PAGAMENTO & DESCONTO -->
+          <div class="receive-pay-section">
+            <div class="section-label">Forma de Pagamento</div>
+            <div class="payment-options-grid" id="receivePaymentOptions">
+              <button type="button" class="btn-payment active" data-method="PIX">
+                <span class="pay-icon">⚡</span> PIX
+              </button>
+              <button type="button" class="btn-payment" data-method="Cartão de Crédito">
+                <span class="pay-icon">💳</span> Crédito
+              </button>
+              <button type="button" class="btn-payment" data-method="Cartão de Débito">
+                <span class="pay-icon">🏦</span> Débito
+              </button>
+              <button type="button" class="btn-payment" data-method="Dinheiro">
+                <span class="pay-icon">💵</span> Dinheiro
+              </button>
+            </div>
+
+            <!-- OPÇÕES EM DINHEIRO: TROCO -->
+            <div class="cash-calc-wrap" id="receiveCashWrap" style="display: none;">
+              <div class="cash-inputs-row">
+                <div class="form-group-compact flex-1">
+                  <label for="inputCashReceived">💵 Valor Entregue pelo Cliente</label>
+                  <div class="discount-input-box">
+                    <span class="discount-prefix">R$</span>
+                    <input type="number" id="inputCashReceived" min="0" step="0.50" placeholder="0,00" autocomplete="off">
+                  </div>
+                </div>
+                <div class="form-group-compact flex-1">
+                  <label>Troco a Devolver</label>
+                  <div class="cash-change-display" id="receiveCashChange">R$ 0,00</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- AJUSTE DE DESCONTO -->
+            <div class="receive-discount-row">
+              <label for="receiveInputDiscount">Desconto (R$):</label>
+              <div class="discount-input-box" style="max-width: 140px;">
+                <span class="discount-prefix">R$</span>
+                <input type="number" id="receiveInputDiscount" min="0" step="0.50" placeholder="0,00" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <!-- RESUMO TOTAL A RECEBER -->
+          <div class="receive-total-box">
+            <div class="receive-subtotal-line">
+              <span>Subtotal dos Itens:</span>
+              <span id="receiveSubtotalVal">R$ 0,00</span>
+            </div>
+            <div class="receive-discount-line" id="receiveDiscountLine" style="display: none;">
+              <span>Desconto (-):</span>
+              <span id="receiveDiscountVal">- R$ 0,00</span>
+            </div>
+            <div class="receive-total-line">
+              <span>Total a Receber:</span>
+              <span class="receive-total-highlight" id="receiveTotalVal">R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button type="button" class="btn-ghost" id="btnCancelReceiveModal">Cancelar</button>
+          <button type="button" class="btn-success-confirm" id="btnConfirmPaymentSubmit">
+            <span>✅</span> Confirmar Recebimento <span class="confirm-doc-suffix">& Emitir Cupom</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO DE CANCELAMENTO DE PEDIDO -->
+    <div class="modal-overlay" id="modalConfirmCancelOrder" style="display: none;">
+      <div class="modal-card modal-confirm-card">
+        <div class="confirm-icon-wrap confirm-icon-logout">
+          <span class="confirm-icon">🚫</span>
+        </div>
+        <h3 class="confirm-title" id="cancelOrderModalTitle">Cancelar Pedido?</h3>
+        <p class="confirm-message" id="cancelOrderModalMessage">
+          Deseja realmente cancelar este pedido pendente? Esta ação marcará o pedido como cancelado.
+        </p>
+        <div class="confirm-modal-actions">
+          <button type="button" class="btn-ghost" id="btnDismissCancelOrder">
+            Voltar
+          </button>
+          <button type="button" class="btn-danger-confirm" id="btnExecuteCancelOrder">
+            <span>🚫</span> Sim, Cancelar Pedido
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRA FLUTUANTE DE COMANDA NO CELULAR -->
+    <div class="mobile-cart-bar" id="mobileCartBar" style="display: none;">
+      <div class="mcb-info">
+        <span class="mcb-icon">🛒</span>
+        <div class="mcb-text">
+          <span class="mcb-count" id="mcbCount">0 itens</span>
+          <span class="mcb-total" id="mcbTotal">R$ 0,00</span>
+        </div>
+      </div>
+      <button type="button" class="btn-mcb" id="btnMcbOpen">
+        Ver Comanda ❯
+      </button>
+    </div>
+
+    <!-- BARRA FIXA SUSPENSA NO TOPO DO CELULAR (SEMPRE VISÍVEL DURANTE A VENDA) -->
+    <div class="mobile-top-sticky-bar" id="mobileTopStickyBar">
+      <button type="button" class="btn-mobile-cat-dropdown" id="btnMobileCatDropdown">
+        <span class="btn-icon">📁</span>
+        <span class="btn-text">Categorias</span>
+        <span class="btn-arrow">▾</span>
+      </button>
+      <div class="mobile-top-pills" id="mobileTopPills">
+        <!-- Pílulas rápidas com rolagem horizontal -->
+      </div>
+    </div>
+
+    <!-- MENU SUSPENSO / BOTTOM-SHEET DE CATEGORIAS NO CELULAR -->
+    <div class="mobile-category-sheet-backdrop" id="mobileCategorySheetBackdrop" style="display: none;">
+      <div class="mobile-category-sheet" id="mobileCategorySheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title-wrap">
+            <span class="sheet-icon">🍽️</span>
+            <div>
+              <h3>Categorias do Cardápio</h3>
+              <p class="sheet-subtitle">Toque para adicionar itens à comanda:</p>
+            </div>
+          </div>
+          <button type="button" class="sheet-close-btn" id="btnCloseCategorySheet" aria-label="Fechar">&times;</button>
+        </div>
+        <div class="sheet-categories-grid" id="sheetCategoriesGrid">
+          <!-- Injetado dinamicamente via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE GESTÃO DE USUÁRIOS E PERMISSÕES DE GRUPOS -->
+    <div class="modal-overlay" id="modalUsers" style="display: none;">
+      <div class="modal-card modal-users-card">
+        <div class="modal-header">
+          <div class="modal-header-title">
+            <span class="modal-icon">👥</span>
+            <h3>Usuários & Permissões</h3>
+          </div>
+          <div class="users-tab-buttons">
+            <button type="button" class="btn-sub-tab active" id="tabUsersAccounts">
+              <span>👤</span> Contas
+            </button>
+            <button type="button" class="btn-sub-tab" id="tabUsersGroups">
+              <span>🛡️</span> Grupos & Menus
+            </button>
+          </div>
+          <button type="button" class="btn-close-modal" id="btnCloseUsersModal" aria-label="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-body users-modal-body">
+          <!-- ABA 1: CONTAS DE USUÁRIOS -->
+          <div class="users-tab-panel active" id="panelUsersAccounts">
+            <!-- Formulário de Usuário -->
+            <div class="user-form-card">
+              <div class="user-form-header">
+                <h4 id="userFormTitle">➕ Cadastrar Novo Usuário</h4>
+                <button type="button" class="btn-primary" id="btnCancelUserEdit" style="display: none;">
+                  ✕ Cancelar Edição
+                </button>
+              </div>
+              <form id="userForm" class="user-form-grid">
+                <input type="hidden" id="userFormId">
+                <div class="form-group">
+                  <label for="userNameInput">Nome Completo *</label>
+                  <input type="text" id="userNameInput" placeholder="Ex: Marcelo Silva" required>
+                </div>
+                <div class="form-group">
+                  <label for="userLoginInput">Login / Usuário *</label>
+                  <input type="text" id="userLoginInput" placeholder="Ex: marcelo" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label for="userPasswordInput" id="userPasswordLabel">Senha *</label>
+                  <input type="password" id="userPasswordInput" placeholder="Senha de acesso" required autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                  <label for="userGroupSelect">Grupo de Acesso *</label>
+                  <select id="userGroupSelect" required>
+                    <option value="">Selecione um grupo...</option>
+                  </select>
+                </div>
+                <div class="form-group-checkbox">
+                  <label class="custom-checkbox-label">
+                    <input type="checkbox" id="userActiveCheck" checked>
+                    <span>Usuário Ativo (pode acessar o sistema)</span>
+                  </label>
+                </div>
+                <div class="form-group-submit">
+                  <button type="submit" class="btn-primary" id="btnSaveUser">
+                    ✓ Salvar Usuário
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Lista de Usuários -->
+            <div class="users-list-section">
+              <div class="section-title-bar">
+                <h5>Contas Cadastradas (<span id="usersCountBadge">0</span>)</h5>
+                <input type="text" id="filterUsersInput" placeholder="Filtrar por nome ou login..." class="table-filter-input">
+              </div>
+              <div class="users-table-container">
+                <table class="users-table">
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Login</th>
+                      <th>Grupo de Acesso</th>
+                      <th>Status</th>
+                      <th class="col-actions">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody">
+                    <!-- Dinâmico via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABA 2: GRUPOS E MENUS -->
+          <div class="users-tab-panel" id="panelUsersGroups" style="display: none;">
+            <!-- Formulário de Grupo -->
+            <div class="group-form-card">
+              <div class="group-form-header">
+                <h4 id="groupFormTitle">➕ Cadastrar Novo Grupo</h4>
+                <button type="button" class="btn-ghost-sm" id="btnCancelGroupEdit" style="display: none;">
+                  ✕ Cancelar Edição
+                </button>
+              </div>
+              <form id="groupForm" class="group-form-grid">
+                <input type="hidden" id="groupFormId">
+                <div class="form-group">
+                  <label for="groupNameInput">Nome do Grupo *</label>
+                  <input type="text" id="groupNameInput" placeholder="Ex: GERENTE, COZINHA, ATENDENTE" required>
+                </div>
+                <div class="form-group">
+                  <label for="groupDescInput">Descrição (Opcional)</label>
+                  <input type="text" id="groupDescInput" placeholder="Ex: Acesso às vendas e relatórios">
+                </div>
+                
+                <div class="form-group-full">
+                  <label class="menu-selection-title">Menus e Telas Permitidas para este Grupo:</label>
+                  <p class="menu-selection-hint">Marque quais módulos os usuários deste perfil poderão visualizar e acessar:</p>
+                  <div class="menu-checkbox-grid" id="groupMenuCheckboxes">
+                    <!-- Checkboxes injetados dinamicamente via JS com os menus oficiais -->
+                  </div>
+                </div>
+
+                <div class="form-group-checkbox">
+                  <label class="custom-checkbox-label">
+                    <input type="checkbox" id="groupActiveCheck" checked>
+                    <span>Grupo Ativo</span>
+                  </label>
+                </div>
+                <div class="form-group-submit">
+                  <button type="submit" class="btn-primary-action" id="btnSaveGroup">
+                    ✓ Salvar Grupo
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Lista de Grupos -->
+            <div class="groups-list-section">
+              <div class="section-title-bar">
+                <h5>Grupos e Permissões (<span id="groupsCountBadge">0</span>)</h5>
+              </div>
+              <div class="groups-cards-grid" id="groupsCardsContainer">
+                <!-- Cards de grupos com listagem de menus via JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TELA DE LOGIN (ACESSO AO PDV) -->
+    <div class="login-screen-overlay" id="loginScreen" style="display: none;">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-logo-wrap">
+            <img src="images/don-pepperoni-logo.jpg" alt="Don Pepperoni" class="login-logo-img">
+          </div>
+          <h2 class="login-title">Don Pepperoni</h2>
+          <p class="login-subtitle">Sistema de Gestão & PDV</p>
+        </div>
+
+        <form id="loginForm" class="login-form">
+          <div class="login-field-group">
+            <label for="loginUsername">Usuário / Login</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon">👤</span>
+              <input type="text" id="loginUsername" placeholder="Digite seu usuário" required autocomplete="username" autofocus>
+            </div>
+          </div>
+
+          <div class="login-field-group">
+            <label for="loginPassword">Senha de Acesso</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon">🔒</span>
+              <input type="password" id="loginPassword" placeholder="Digite sua senha" required autocomplete="current-password">
+              <button type="button" class="btn-toggle-pwd" id="btnTogglePwd" title="Exibir ou ocultar senha">👁️</button>
+            </div>
+          </div>
+
+          <div class="login-error-box" id="loginErrorBox" style="display: none;">
+            <span class="login-error-icon">⚠️</span>
+            <span class="login-error-text" id="loginErrorText"></span>
+          </div>
+
+          <button type="submit" class="btn-login-submit" id="btnLoginSubmit">
+            <span class="btn-login-text">Entrar no Sistema</span>
+            <span class="btn-login-arrow">❯</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICAÇÃO -->
+    <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/app.js?v=5.0"></script>
+</body>
+</html>

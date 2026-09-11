@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # BANCO DE DADOS: PostgreSQL com armazenamento persistente
+  # ============================================================================
+  donpepperoni-db:
+    image: postgres:15-alpine
+    container_name: donpepperoni-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: donpepperoni
+      POSTGRES_USER: donpepperoni
+      POSTGRES_PASSWORD: DonPepperoni@2026
+      TZ: America/Sao_Paulo
+    volumes:
+      - donpepperoni_pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U donpepperoni -d donpepperoni"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # SISTEMA PDV: Don Pepperoni (Spring Boot + Frontend Integrado)
+  # ============================================================================
+  donpepperoni-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: donpepperoni-app
+    restart: unless-stopped
+    depends_on:
+      donpepperoni-db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://donpepperoni-db:5432/donpepperoni
+      SPRING_DATASOURCE_USERNAME: donpepperoni
+      SPRING_DATASOURCE_PASSWORD: DonPepperoni@2026
+      SERVER_PORT: 8081
+      TZ: America/Sao_Paulo
+    ports:
+      - "8081:8081"
+
+# ==============================================================================
+# VOLUME DE DADOS: Mantém pratos, categorias e vendas salvos mesmo após reiniciar
+# ==============================================================================
+volumes:
+  donpepperoni_pgdata:
+    driver: local

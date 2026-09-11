@@ -1,0 +1,11 @@
+target/
+.git/
+.gitignore
+.gitattributes
+.project
+.classpath
+.settings/
+.vscode/
+HELP.md
+*.log
+.DS_Store
