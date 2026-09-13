@@ -1,4 +1,4 @@
-# 🍕 Don Pepperoni — Sistema de Gestão & PDV para Pizzaria e Restaurante
+# Don Pepperoni — Sistema de Gestão & PDV para Restaurante
 
 <p align="center">
   <img src="src/main/resources/static/images/don-pepperoni-logo.jpg" alt="Don Pepperoni Logo" width="160" style="border-radius: 50%; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
