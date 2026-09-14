@@ -2114,6 +2114,11 @@ html, body {
   font-weight: 800;
 }
 
+.rc-total-items-row {
+  font-weight: 800;
+  color: #111;
+}
+
 .rc-footer-message {
   text-align: center;
   font-size: 0.72rem;
@@ -2121,14 +2126,131 @@ html, body {
   margin-top: 0.4rem;
 }
 
+/* --- SEPARADOR DE PICOTE / CORTE --- */
+.rc-cut-separator {
+  margin: 1.25rem 0 1rem;
+  text-align: center;
+}
+
+.rc-cut-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: rgba(0, 0, 0, 0.05);
+  color: #222;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  border: 1px dashed #666;
+}
+
+/* --- 2ª VIA: COZINHA / PRODUÇÃO --- */
+.rc-via-cozinha {
+  border-top: 1px dashed #999;
+  padding-top: 0.75rem;
+}
+
+.kitchen-badge {
+  background: #111;
+  color: #fff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-align: center;
+  margin: 0.35rem 0;
+}
+
+.kitchen-callout {
+  border: 2px solid #000;
+  background: #fafafa;
+}
+
+.rc-table-head.kitchen-head {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  font-weight: 800;
+}
+
+.rc-item-row.kitchen-item-row {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+  align-items: baseline;
+}
+
+.kitchen-item-row .rc-item-qt {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #000;
+}
+
+.kitchen-item-row .rc-item-desc {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #000;
+}
+
+.rc-item-obs.kitchen-obs {
+  padding-left: 36px;
+  font-style: normal;
+  font-size: 0.76rem;
+  color: #111;
+  margin-top: 0.15rem;
+  line-height: 1.3;
+}
+
+.rc-kitchen-summary {
+  font-size: 0.88rem;
+  font-weight: 800;
+  margin: 0.35rem 0;
+  color: #000;
+}
+
+.rc-footer-message.kitchen-end {
+  font-weight: 800;
+  color: #444;
+  letter-spacing: 0.5px;
+  text-align: center;
+  margin-top: 0.35rem;
+}
+
 .modal-footer-actions {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.75rem;
   padding: 1.25rem 1.5rem;
   border-top: 1px solid var(--border-color);
   background: var(--bg-surface-elevated);
+}
+
+.receipt-print-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-print-sub {
+  padding: 0.55rem 0.8rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-print-sub:hover {
+  background: var(--primary-color-alpha);
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
 }
 
 /* FORMULÁRIO DE PRODUTO */

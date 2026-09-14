@@ -167,12 +167,25 @@
     rcCustomerDocWrap: document.getElementById('rcCustomerDocWrap'),
     rcCustomerDoc: document.getElementById('rcCustomerDoc'),
     rcItemsBody: document.getElementById('rcItemsBody'),
+    rcTotalItemsRow: document.getElementById('rcTotalItemsRow'),
+    rcTotalItemsVal: document.getElementById('rcTotalItemsVal'),
     rcSubtotalRow: document.getElementById('rcSubtotalRow'),
     rcSubtotalVal: document.getElementById('rcSubtotalVal'),
     rcDiscountRow: document.getElementById('rcDiscountRow'),
     rcDiscountVal: document.getElementById('rcDiscountVal'),
     rcTotalVal: document.getElementById('rcTotalVal'),
     rcPaymentMethod: document.getElementById('rcPaymentMethod'),
+
+    // Elementos da 2ª Via (Cozinha / Produção)
+    rcKitchenDateTime: document.getElementById('rcKitchenDateTime'),
+    rcKitchenSenha: document.getElementById('rcKitchenSenha'),
+    rcKitchenOrderId: document.getElementById('rcKitchenOrderId'),
+    rcKitchenClientCallTag: document.getElementById('rcKitchenClientCallTag'),
+    rcKitchenClientCallName: document.getElementById('rcKitchenClientCallName'),
+    rcKitchenItemsBody: document.getElementById('rcKitchenItemsBody'),
+    rcKitchenTotalItemsVal: document.getElementById('rcKitchenTotalItemsVal'),
+    btnPrintClientOnly: document.getElementById('btnPrintClientOnly'),
+    btnPrintKitchenOnly: document.getElementById('btnPrintKitchenOnly'),
 
     // Modal de Gestão de Produtos
     btnOpenProductsModal: document.getElementById('btnOpenProductsModal'),
@@ -1238,7 +1251,7 @@
     }
   }
 
-  // --- EXIBIÇÃO DO CUPOM TÉRMICO ---
+  // --- EXIBIÇÃO DO CUPOM TÉRMICO (2 VIAS: CLIENTE E COZINHA) ---
   function displayReceipt(venda, autoPrint = false) {
     const dt = new Date(venda.dataHora || Date.now());
     const day = String(dt.getDate()).padStart(2, '0');
@@ -1246,20 +1259,25 @@
     const month = months[dt.getMonth()];
     const hours = String(dt.getHours()).padStart(2, '0');
     const mins = String(dt.getMinutes()).padStart(2, '0');
-    el.rcDateTime.textContent = `${day}/${month} - ${hours}:${mins}`;
+    const formattedDateTime = `${day}/${month} - ${hours}:${mins}`;
 
-    // Senha formatada
+    // 1. Data e Hora
+    if (el.rcDateTime) el.rcDateTime.textContent = formattedDateTime;
+    if (el.rcKitchenDateTime) el.rcKitchenDateTime.textContent = formattedDateTime;
+
+    // 2. Senha formatada e ID do Pedido
     const senhaNum = (venda.id % 1000).toString().padStart(3, '0');
-    el.rcSenha.textContent = `#${senhaNum}`;
-    el.rcOrderId.textContent = `ID Pedido: ${venda.id}`;
+    if (el.rcSenha) el.rcSenha.textContent = `#${senhaNum}`;
+    if (el.rcOrderId) el.rcOrderId.textContent = `ID Pedido: ${venda.id}`;
+    if (el.rcKitchenSenha) el.rcKitchenSenha.textContent = `#${senhaNum}`;
+    if (el.rcKitchenOrderId) el.rcKitchenOrderId.textContent = `ID Pedido: ${venda.id}`;
 
-    // Chamada do Cliente / Mesa no Cupom Térmico (Ex: CHAMAR: [MESA 04] MARCELO)
+    // 3. Chamada do Cliente / Mesa no Cupom Térmico (Ex: CHAMAR: [MESA 04] MARCELO)
     const hasMesa = venda.mesaComanda && venda.mesaComanda.trim();
     const hasName = venda.nomeCliente && venda.nomeCliente.trim();
+    let callText = '';
 
     if (hasMesa || hasName) {
-      if (el.rcClientCallTag) el.rcClientCallTag.style.display = 'inline-block';
-      let callText = '';
       if (hasMesa && hasName) {
         callText = `[${venda.mesaComanda.trim().toUpperCase()}] ${venda.nomeCliente.trim().toUpperCase()}`;
       } else if (hasMesa) {
@@ -1267,17 +1285,21 @@
       } else {
         callText = venda.nomeCliente.trim().toUpperCase();
       }
+      if (el.rcClientCallTag) el.rcClientCallTag.style.display = 'inline-block';
       if (el.rcClientCallName) el.rcClientCallName.textContent = callText;
+      if (el.rcKitchenClientCallTag) el.rcKitchenClientCallTag.style.display = 'inline-block';
+      if (el.rcKitchenClientCallName) el.rcKitchenClientCallName.textContent = callText;
     } else {
       if (el.rcClientCallTag) el.rcClientCallTag.style.display = 'none';
+      if (el.rcKitchenClientCallTag) el.rcKitchenClientCallTag.style.display = 'none';
     }
 
-    // Dados do Cliente (Nome e CPF/CNPJ)
+    // 4. Dados Cadastrais do Cliente (1ª Via)
     const hasCustomerName = venda.nomeCliente && venda.nomeCliente.trim();
     const hasCustomerDoc = venda.cpfCnpj && venda.cpfCnpj.trim();
 
     if (hasCustomerName || hasCustomerDoc) {
-      el.rcCustomerRow.style.display = 'block';
+      if (el.rcCustomerRow) el.rcCustomerRow.style.display = 'block';
       if (el.rcCustomerNameWrap) {
         el.rcCustomerNameWrap.style.display = hasCustomerName ? 'block' : 'none';
         if (hasCustomerName && el.rcCustomerName) el.rcCustomerName.textContent = venda.nomeCliente.trim();
@@ -1287,40 +1309,84 @@
         if (hasCustomerDoc && el.rcCustomerDoc) el.rcCustomerDoc.textContent = venda.cpfCnpj.trim();
       }
     } else {
-      el.rcCustomerRow.style.display = 'none';
+      if (el.rcCustomerRow) el.rcCustomerRow.style.display = 'none';
     }
 
-    // Itens
-    el.rcItemsBody.innerHTML = '';
-    if (venda.itens) {
-      venda.itens.forEach((item) => {
-        const itemRow = document.createElement('div');
-        itemRow.className = 'rc-item-row';
-        const itemSubtotal = (item.precoUnitario * item.quantidade).toFixed(2);
-        itemRow.innerHTML = `
-          <span class="rc-item-qt">${item.quantidade}</span>
-          <span class="rc-item-desc">${item.produto ? item.produto.nome : 'Item'}</span>
-          <span class="rc-item-val">${itemSubtotal}</span>
-        `;
-        el.rcItemsBody.appendChild(itemRow);
+    // 5. Quantidade Total de Itens (Conferência Geral)
+    const totalQtdItens = venda.itens
+      ? venda.itens.reduce((sum, item) => sum + (Number(item.quantidade) || 0), 0)
+      : 0;
 
-        if (item.funcionario) {
-          const funcDiv = document.createElement('div');
-          funcDiv.className = 'rc-item-obs';
-          funcDiv.textContent = '* Desconto Funcionário (-R$ 2,00)';
-          el.rcItemsBody.appendChild(funcDiv);
-        }
-
-        if (item.obsTexto) {
-          const obsDiv = document.createElement('div');
-          obsDiv.className = 'rc-item-obs';
-          obsDiv.textContent = `* ${item.obsTexto}`;
-          el.rcItemsBody.appendChild(obsDiv);
-        }
-      });
+    if (el.rcTotalItemsVal) {
+      el.rcTotalItemsVal.textContent = totalQtdItens;
+    }
+    if (el.rcKitchenTotalItemsVal) {
+      el.rcKitchenTotalItemsVal.textContent = `${totalQtdItens} item(ns)`;
     }
 
-    // Subtotal e Desconto no Cupom
+    // 6. Itens da 1ª Via (Cliente - com valores)
+    if (el.rcItemsBody) {
+      el.rcItemsBody.innerHTML = '';
+      if (venda.itens) {
+        venda.itens.forEach((item) => {
+          const itemRow = document.createElement('div');
+          itemRow.className = 'rc-item-row';
+          const itemSubtotal = (item.precoUnitario * item.quantidade).toFixed(2);
+          itemRow.innerHTML = `
+            <span class="rc-item-qt">${item.quantidade}</span>
+            <span class="rc-item-desc">${item.produto ? escapeHtml(item.produto.nome) : 'Item'}</span>
+            <span class="rc-item-val">${itemSubtotal}</span>
+          `;
+          el.rcItemsBody.appendChild(itemRow);
+
+          if (item.funcionario) {
+            const funcDiv = document.createElement('div');
+            funcDiv.className = 'rc-item-obs';
+            funcDiv.textContent = '* Desconto Funcionário (-R$ 2,00)';
+            el.rcItemsBody.appendChild(funcDiv);
+          }
+
+          if (item.obsTexto) {
+            const obsDiv = document.createElement('div');
+            obsDiv.className = 'rc-item-obs';
+            obsDiv.textContent = `* ${item.obsTexto}`;
+            el.rcItemsBody.appendChild(obsDiv);
+          }
+        });
+      }
+    }
+
+    // 7. Itens da 2ª Via (Cozinha / Produção - foco operacional sem valores monetários)
+    if (el.rcKitchenItemsBody) {
+      el.rcKitchenItemsBody.innerHTML = '';
+      if (venda.itens) {
+        venda.itens.forEach((item) => {
+          const kRow = document.createElement('div');
+          kRow.className = 'rc-item-row kitchen-item-row';
+          kRow.innerHTML = `
+            <span class="rc-item-qt" style="font-size: 13px; font-weight: 900;">${item.quantidade}x</span>
+            <span class="rc-item-desc" style="font-size: 12px; font-weight: 800;">${item.produto ? escapeHtml(item.produto.nome.toUpperCase()) : 'ITEM'}</span>
+          `;
+          el.rcKitchenItemsBody.appendChild(kRow);
+
+          if (item.funcionario) {
+            const kFuncDiv = document.createElement('div');
+            kFuncDiv.className = 'rc-item-obs';
+            kFuncDiv.textContent = '* Desconto Funcionário';
+            el.rcKitchenItemsBody.appendChild(kFuncDiv);
+          }
+
+          if (item.obsTexto) {
+            const kObsDiv = document.createElement('div');
+            kObsDiv.className = 'rc-item-obs kitchen-obs';
+            kObsDiv.innerHTML = `<strong>* OBS:</strong> ${escapeHtml(item.obsTexto)}`;
+            el.rcKitchenItemsBody.appendChild(kObsDiv);
+          }
+        });
+      }
+    }
+
+    // 8. Subtotal e Desconto no Cupom (1ª Via)
     const subtotalItens = venda.itens
       ? venda.itens.reduce((sum, i) => sum + (i.precoUnitario * i.quantidade), 0)
       : venda.valorTotal;
@@ -1341,29 +1407,31 @@
       if (el.rcDiscountRow) el.rcDiscountRow.style.display = 'none';
     }
 
-    // Total e Pagamento
-    el.rcTotalVal.textContent = formatMoney(venda.valorTotal);
-    if (venda.status === 'PENDENTE' || !venda.formaPagamento) {
-      el.rcPaymentMethod.textContent = '🕒 PENDENTE (Aguardando Pagamento)';
-    } else {
-      el.rcPaymentMethod.textContent = venda.formaPagamento;
+    // 9. Total e Pagamento (1ª Via)
+    if (el.rcTotalVal) el.rcTotalVal.textContent = formatMoney(venda.valorTotal);
+    if (el.rcPaymentMethod) {
+      if (venda.status === 'PENDENTE' || !venda.formaPagamento) {
+        el.rcPaymentMethod.textContent = '🕒 PENDENTE (Aguardando Pagamento)';
+      } else {
+        el.rcPaymentMethod.textContent = venda.formaPagamento;
+      }
     }
 
     el.receiptModal.style.display = 'flex';
 
-    // Disparo automático de impressão ao finalizar a venda (se autoPrint === true e opção ativada)
+    // 10. Disparo automático de impressão ao finalizar a venda (se autoPrint === true e opção ativada)
     if (autoPrint) {
       const isAutoPrintEnabled = el.toggleAutoPrint ? el.toggleAutoPrint.checked : true;
       if (isAutoPrintEnabled) {
         setTimeout(() => {
-          printThermalReceipt();
+          printThermalReceipt('both');
         }, 150);
       }
     }
   }
 
-  // --- IMPRESSÃO DE CUPOM TÉRMICO DEDICADA (EPSON / ESC-POS) ---
-  function printThermalReceipt() {
+  // --- IMPRESSÃO DE CUPOM TÉRMICO DEDICADA (EPSON / ESC-POS: 2 VIAS) ---
+  function printThermalReceipt(targetMode = 'both') {
     const receiptEl = document.getElementById('thermalReceiptPaper');
     if (!receiptEl) {
       window.print();
@@ -1390,6 +1458,18 @@
     // Clonar o conteúdo para não alterar o elemento visual original
     const clone = receiptEl.cloneNode(true);
     clone.querySelectorAll('.receipt-cut-edge, .rc-logo-wrap').forEach(node => node.remove());
+
+    const viaCliente = clone.querySelector('#rcViaCliente');
+    const cutSeparator = clone.querySelector('#rcCutSeparator');
+    const viaCozinha = clone.querySelector('#rcViaCozinha');
+
+    if (targetMode === 'client') {
+      if (cutSeparator) cutSeparator.remove();
+      if (viaCozinha) viaCozinha.remove();
+    } else if (targetMode === 'kitchen') {
+      if (viaCliente) viaCliente.remove();
+      if (cutSeparator) cutSeparator.remove();
+    }
 
     const doc = iframe.contentWindow.document;
     doc.open();
@@ -1420,7 +1500,7 @@
       width: 72mm;
       max-width: 72mm;
       margin: 0;
-      padding: 2mm 1mm;
+      padding: 2mm 1mm 12mm 1mm; /* 12mm no rodapé para avanço ideal da bobina térmica */
     }
     .thermal-receipt-paper {
       width: 100% !important;
@@ -1436,23 +1516,14 @@
       flex-direction: column;
       gap: 2px;
     }
-    .rc-header {
-      text-align: center;
-    }
-    .rc-logo-wrap {
+    .rc-section {
       display: flex;
-      justify-content: center;
-      margin-bottom: 4px;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
     }
-    .rc-logo-img {
-      width: 48px;
-      height: 48px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 1px solid #000;
-      filter: grayscale(100%) contrast(200%);
-      display: block;
-      margin: 0 auto;
+    .rc-header, .rc-kitchen-header {
+      text-align: center;
     }
     .rc-title {
       font-size: 13px;
@@ -1478,6 +1549,13 @@
       text-align: center;
       margin: 2px 0;
     }
+    .kitchen-badge {
+      font-size: 11px;
+      font-weight: 900;
+      border-top: 1px solid #000;
+      border-bottom: 1px solid #000;
+      padding: 2px 0;
+    }
     .rc-row {
       display: flex;
       justify-content: space-between;
@@ -1489,6 +1567,10 @@
       padding: 4px;
       text-align: center;
       margin: 4px 0;
+    }
+    .kitchen-callout {
+      border: 2px solid #000;
+      background: #fafafa;
     }
     .ticket-label {
       display: block;
@@ -1503,10 +1585,10 @@
       margin: 2px 0;
     }
     .rc-client-call-tag {
-      display: inline-block;
+      display: block;
       border: 1.5px solid #000;
       padding: 2px 4px;
-      margin: 2px 0;
+      margin: 3px 0;
       font-size: 11px;
       font-weight: 900;
       text-transform: uppercase;
@@ -1530,6 +1612,9 @@
       padding-bottom: 2px;
       margin-top: 2px;
     }
+    .rc-table-head.kitchen-head {
+      grid-template-columns: 32px 1fr;
+    }
     .rc-table-head .col-val {
       text-align: right;
     }
@@ -1543,6 +1628,12 @@
       font-size: 10px;
       font-weight: 700;
     }
+    .rc-item-row.kitchen-item-row {
+      grid-template-columns: 32px 1fr;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
     .rc-item-val {
       text-align: right;
     }
@@ -1550,7 +1641,13 @@
       font-style: italic;
       font-size: 9px;
       padding-left: 24px;
-      font-weight: normal;
+      font-weight: 700;
+    }
+    .rc-item-obs.kitchen-obs {
+      font-size: 10px;
+      padding-left: 32px;
+      font-style: normal;
+      margin-bottom: 2px;
     }
     .rc-totals {
       display: flex;
@@ -1563,6 +1660,26 @@
       font-weight: 900;
       border-top: 1px dashed #000;
       padding-top: 2px;
+    }
+    .rc-total-items-row {
+      font-weight: 900;
+    }
+    .rc-cut-separator {
+      margin: 16px 0 14px 0;
+      text-align: center;
+      page-break-after: always;
+      break-after: page;
+    }
+    .rc-cut-badge {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      padding: 3px 0;
+    }
+    .rc-kitchen-summary {
+      font-size: 11px;
+      font-weight: 900;
+      margin: 4px 0;
     }
     .rc-footer-message {
       text-align: center;
@@ -4297,8 +4414,20 @@
     });
 
     el.btnPrintReceipt.addEventListener('click', () => {
-      printThermalReceipt();
+      printThermalReceipt('both');
     });
+
+    if (el.btnPrintClientOnly) {
+      el.btnPrintClientOnly.addEventListener('click', () => {
+        printThermalReceipt('client');
+      });
+    }
+
+    if (el.btnPrintKitchenOnly) {
+      el.btnPrintKitchenOnly.addEventListener('click', () => {
+        printThermalReceipt('kitchen');
+      });
+    }
 
     // Controle de Impressão Automática (persistido no localStorage)
     if (el.toggleAutoPrint) {

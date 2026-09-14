@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/jpeg" href="images/don-pepperoni-logo.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=5.9">
+  <link rel="stylesheet" href="css/styles.css?v=6.0">
 </head>
 <body>
   <div class="app-layout" id="appLayout">
@@ -450,94 +450,159 @@
       <div class="modal-card receipt-card">
         <div class="modal-header-actions">
           <div class="badge-success-tag">Venda Realizada com Sucesso!</div>
-          <div class="auto-print-badge-wrap" title="Disparar impressão do cupom automaticamente ao finalizar cada venda">
+          <div class="auto-print-badge-wrap" title="Disparar impressão de 2 vias automaticamente ao finalizar cada venda">
             <label class="auto-print-toggle-label" for="toggleAutoPrint">
               <input type="checkbox" id="toggleAutoPrint" checked>
               <span class="auto-print-slider"></span>
-              <span class="auto-print-text">⚡ Impressão Automática</span>
+              <span class="auto-print-text">⚡ Impressão Automática (2 Vias)</span>
             </label>
           </div>
           <button class="btn-close-modal" id="btnCloseReceiptModal">&times;</button>
         </div>
 
-        <!-- SIMULADOR VISUAL DE CUPOM ESC/POS DE 48 COLUNAS -->
+        <!-- SIMULADOR VISUAL DE CUPOM ESC/POS DE 48 COLUNAS (2 VIAS) -->
         <div class="thermal-receipt-paper" id="thermalReceiptPaper">
           <div class="receipt-cut-edge top"></div>
           <div class="receipt-content">
-            <div class="rc-header">
-              <div class="rc-title">Don Pepperoni - Polo</div>
-              <div class="rc-cnpj">CNPJ: 32.597.996/0001-50</div>
+            <!-- 1ª VIA: CLIENTE -->
+            <div class="rc-section rc-via-cliente" id="rcViaCliente">
+              <div class="rc-header">
+                <div class="rc-title">Don Pepperoni - Polo</div>
+                <div class="rc-cnpj">CNPJ: 32.597.996/0001-50</div>
+                <div class="rc-divider">------------------------------------------------</div>
+                <div class="rc-subtitle">** 1ª VIA - CLIENTE **</div>
+                <div class="rc-row" id="rcDateTimeRow">
+                  <span></span>
+                  <span id="rcDateTime">08/Set - 23:30</span>
+                </div>
+              </div>
+
+              <div class="rc-ticket-callout">
+                <span class="ticket-label">SENHA DE ATENDIMENTO</span>
+                <span class="ticket-number" id="rcSenha">#000</span>
+                <div class="rc-client-call-tag" id="rcClientCallTag" style="display: none;">
+                  CHAMAR: <strong id="rcClientCallName"></strong>
+                </div>
+                <span class="ticket-id" id="rcOrderId">ID Pedido: 000</span>
+              </div>
+
               <div class="rc-divider">------------------------------------------------</div>
-              <div class="rc-subtitle">** FICHA DE PEDIDO **</div>
-              <div class="rc-row" id="rcDateTimeRow">
-                <span></span>
-                <span id="rcDateTime">08/Set - 23:30</span>
+              <div class="rc-customer" id="rcCustomerRow" style="display: none;">
+                <div id="rcCustomerNameWrap" style="display: none;">
+                  <span>Cliente: </span><strong id="rcCustomerName"></strong>
+                </div>
+                <div id="rcCustomerDocWrap" style="display: none;">
+                  <span>CPF/CNPJ: </span><span id="rcCustomerDoc"></span>
+                </div>
+                <div class="rc-divider">------------------------------------------------</div>
+              </div>
+
+              <div class="rc-table-head">
+                <span class="col-qt">Qt.</span>
+                <span class="col-desc">Descrição</span>
+                <span class="col-val">Valor</span>
+              </div>
+              <div class="rc-divider">------------------------------------------------</div>
+
+              <div class="rc-items-body" id="rcItemsBody">
+                <!-- Linhas do cupom geradas dinamicamente -->
+              </div>
+
+              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-totals">
+                <div class="rc-row rc-total-items-row" id="rcTotalItemsRow">
+                  <span>Qtd. Total de Itens:</span>
+                  <strong id="rcTotalItemsVal">0</strong>
+                </div>
+                <div class="rc-row" id="rcSubtotalRow" style="display: none;">
+                  <span>Subtotal:</span>
+                  <span id="rcSubtotalVal">R$ 0,00</span>
+                </div>
+                <div class="rc-row" id="rcDiscountRow" style="display: none; color: #15803d; font-weight: 700;">
+                  <span>Desconto:</span>
+                  <span id="rcDiscountVal">- R$ 0,00</span>
+                </div>
+                <div class="rc-row total-big">
+                  <span>TOTAL (=)</span>
+                  <span id="rcTotalVal">R$ 0,00</span>
+                </div>
+                <div class="rc-row">
+                  <span>Forma Pagto:</span>
+                  <span id="rcPaymentMethod">PIX</span>
+                </div>
+              </div>
+              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-footer-message">
+                Obrigado pela preferência!<br>
+                Acompanhe seu pedido pelo painel de senhas.
               </div>
             </div>
 
-            <div class="rc-ticket-callout">
-              <span class="ticket-label">SENHA DE ATENDIMENTO</span>
-              <span class="ticket-number" id="rcSenha">#000</span>
-              <div class="rc-client-call-tag" id="rcClientCallTag" style="display: none;">
-                CHAMAR: <strong id="rcClientCallName"></strong>
-              </div>
-              <span class="ticket-id" id="rcOrderId">ID Pedido: 000</span>
-            </div>
-
-            <div class="rc-divider">------------------------------------------------</div>
-            <div class="rc-customer" id="rcCustomerRow" style="display: none;">
-              <div id="rcCustomerNameWrap" style="display: none;">
-                <span>Cliente: </span><strong id="rcCustomerName"></strong>
-              </div>
-              <div id="rcCustomerDocWrap" style="display: none;">
-                <span>CPF/CNPJ: </span><span id="rcCustomerDoc"></span>
-              </div>
+            <!-- SEPARADOR DE PICOTE / CORTE -->
+            <div class="rc-cut-separator" id="rcCutSeparator">
+              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-cut-badge">✂️ - - - DESTACAR PARA A COZINHA - - - ✂️</div>
               <div class="rc-divider">------------------------------------------------</div>
             </div>
 
-            <div class="rc-table-head">
-              <span class="col-qt">Qt.</span>
-              <span class="col-desc">Descrição</span>
-              <span class="col-val">Valor</span>
-            </div>
-            <div class="rc-divider">------------------------------------------------</div>
+            <!-- 2ª VIA: COZINHA / PRODUÇÃO -->
+            <div class="rc-section rc-via-cozinha" id="rcViaCozinha">
+              <div class="rc-kitchen-header">
+                <div class="rc-title">Don Pepperoni - Polo</div>
+                <div class="rc-divider">------------------------------------------------</div>
+                <div class="rc-subtitle kitchen-badge">** 2ª VIA - COZINHA / PRODUÇÃO **</div>
+                <div class="rc-row" id="rcKitchenDateTimeRow">
+                  <span>Data/Hora:</span>
+                  <span id="rcKitchenDateTime">08/Set - 23:30</span>
+                </div>
+              </div>
 
-            <div class="rc-items-body" id="rcItemsBody">
-              <!-- Linhas do cupom geradas dinamicamente -->
-            </div>
+              <div class="rc-ticket-callout kitchen-callout">
+                <span class="ticket-label">SENHA DE PRODUÇÃO</span>
+                <span class="ticket-number" id="rcKitchenSenha">#000</span>
+                <div class="rc-client-call-tag" id="rcKitchenClientCallTag" style="display: none;">
+                  CHAMAR: <strong id="rcKitchenClientCallName"></strong>
+                </div>
+                <span class="ticket-id" id="rcKitchenOrderId">ID Pedido: 000</span>
+              </div>
 
-            <div class="rc-divider">------------------------------------------------</div>
-            <div class="rc-totals">
-              <div class="rc-row" id="rcSubtotalRow" style="display: none;">
-                <span>Subtotal:</span>
-                <span id="rcSubtotalVal">R$ 0,00</span>
+              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-table-head kitchen-head">
+                <span class="col-qt">Qt.</span>
+                <span class="col-desc">Item / Detalhes de Preparo</span>
               </div>
-              <div class="rc-row" id="rcDiscountRow" style="display: none; color: #15803d; font-weight: 700;">
-                <span>Desconto:</span>
-                <span id="rcDiscountVal">- R$ 0,00</span>
+              <div class="rc-divider">------------------------------------------------</div>
+
+              <div class="rc-items-body" id="rcKitchenItemsBody">
+                <!-- Linhas de produção da cozinha -->
               </div>
-              <div class="rc-row total-big">
-                <span>TOTAL (=)</span>
-                <span id="rcTotalVal">R$ 0,00</span>
+
+              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-row rc-kitchen-summary">
+                <span>QTD TOTAL DE ITENS:</span>
+                <strong id="rcKitchenTotalItemsVal">0 item(ns)</strong>
               </div>
-              <div class="rc-row">
-                <span>Forma Pagto:</span>
-                <span id="rcPaymentMethod">PIX</span>
+              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-footer-message kitchen-end">
+                *** FIM DO PEDIDO - PRODUÇÃO ***
               </div>
-            </div>
-            <div class="rc-divider">------------------------------------------------</div>
-            <div class="rc-footer-message">
-              Obrigado pela preferência!<br>
-              Acompanhe seu pedido pelo painel de senhas.
             </div>
           </div>
           <div class="receipt-cut-edge bottom"></div>
         </div>
 
         <div class="modal-footer-actions">
-          <button class="btn-print" id="btnPrintReceipt" title="Imprimir cupom manualmente na impressora">
-            <span class="icon">🖨️</span> Imprimir Cupom Manual
-          </button>
+          <div class="receipt-print-actions-group">
+            <button class="btn-print" id="btnPrintReceipt" title="Imprimir as 2 vias completas na impressora (Cliente + Cozinha)">
+              <span class="icon">🖨️</span> Imprimir 2 Vias (Cliente + Cozinha)
+            </button>
+            <button class="btn-secondary btn-print-sub" id="btnPrintClientOnly" title="Imprimir apenas a 1ª Via (Cliente)">
+              👤 Só Cliente
+            </button>
+            <button class="btn-secondary btn-print-sub" id="btnPrintKitchenOnly" title="Imprimir apenas a 2ª Via (Cozinha)">
+              🍳 Só Cozinha
+            </button>
+          </div>
           <button class="btn-primary" id="btnNewSale">
             <span class="icon">✨</span> Novo Pedido
           </button>
@@ -1289,6 +1354,6 @@
     <!-- TOAST DE NOTIFICAÇÃO -->
     <div class="toast-container" id="toastContainer"></div>
 
-  <script src="js/app.js?v=5.9"></script>
+  <script src="js/app.js?v=6.0"></script>
 </body>
 </html>
