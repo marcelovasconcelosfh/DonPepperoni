@@ -182,6 +182,7 @@
     rcKitchenOrderId: document.getElementById('rcKitchenOrderId'),
     rcKitchenClientCallTag: document.getElementById('rcKitchenClientCallTag'),
     rcKitchenClientCallName: document.getElementById('rcKitchenClientCallName'),
+    rcKitchenDeliveryBadge: document.getElementById('rcKitchenDeliveryBadge'),
     rcKitchenItemsBody: document.getElementById('rcKitchenItemsBody'),
     rcKitchenTotalItemsVal: document.getElementById('rcKitchenTotalItemsVal'),
     btnPrintClientOnly: document.getElementById('btnPrintClientOnly'),
@@ -852,6 +853,17 @@
     renderCart();
   }
 
+  // --- VERIFICAÇÃO DE ACOMPANHAMENTO / OBSERVAÇÃO PARA ENTREGA ---
+  function isDeliveryObs(text) {
+    if (!text || typeof text !== 'string') return false;
+    const normalized = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return /\b(entrega|entregar|viagem|embalar|delivery|levar|embalagem)\b/.test(normalized)
+      || normalized.includes('p/ viagem')
+      || normalized.includes('p/ entrega')
+      || normalized.includes('para entrega')
+      || normalized.includes('para viagem');
+  }
+
   // --- SUGESTÕES DE ACOMPANHAMENTOS E OBSERVAÇÕES (REGRA DE PRODUTO COM FALLBACK PARA CATEGORIA) ---
   function getAcompanhamentosForProduct(product) {
     if (!product) return [];
@@ -873,15 +885,15 @@
     // 3. Fallback inteligente caso a categoria também não tenha acompanhamentos cadastrados
     const catName = product && product.categoria && product.categoria.nome ? product.categoria.nome.toLowerCase() : '';
     if (catName.includes('massa')) {
-      return ['Espaguete', 'Fettuccine', 'Penne', 'Fusilli', 'Molho Tomate', 'Molho Branco', 'Bacon', 'Calabresa', 'Presunto', 'Frango', 'Queijo', 'Alho'];
+      return ['Para Entrega', 'Embalar p/ viagem', 'Espaguete', 'Fettuccine', 'Penne', 'Fusilli', 'Molho Tomate', 'Molho Branco', 'Bacon', 'Calabresa', 'Presunto', 'Frango', 'Queijo', 'Alho'];
     }
     if (catName.includes('suco')) {
       return ['Laranja', 'Limão', 'Cajá', 'Caju', 'Acerola', 'Goiaba', 'Manga', 'Graviola', 'Abacaxi c/ Hortelã', 'Sem Açúcar', 'Com Gelo'];
     }
     if (catName.includes('proteína') || catName.includes('carte') || catName.includes('salada')) {
-      return ['Arroz Branco', 'Arroz Refogado', 'Feijão Preto', 'Feijão Mulato', 'Batata Frita', 'Purê', 'Purê Jerimum', 'Farofa', 'Vinagrete', 'Salada', 'Ovo Frito'];
+      return ['Para Entrega', 'Arroz Branco', 'Arroz Refogado', 'Feijão Preto', 'Feijão Mulato', 'Batata Frita', 'Purê', 'Purê Jerimum', 'Farofa', 'Vinagrete', 'Salada', 'Ovo Frito', 'Embalar p/ viagem'];
     }
-    return ['Sem cebola', 'Ao ponto', 'Bem passado', 'Embalar p/ viagem'];
+    return ['Para Entrega', 'Embalar p/ viagem', 'Sem cebola', 'Ao ponto', 'Bem passado'];
   }
 
   function getQuickChips(product) {
@@ -943,11 +955,15 @@
       card.className = `order-item-card ${item.showObsInput ? 'has-expanded-obs' : ''}`;
 
       const hasObs = item.obsTexto && item.obsTexto.trim().length > 0;
+      const isItemDelivery = isDeliveryObs(item.obsTexto);
 
       card.innerHTML = `
         <div class="order-item-main">
           <div class="order-item-info">
-            <div class="order-item-name">${item.product.nome}</div>
+            <div class="order-item-name">
+              ${escapeHtml(item.product.nome)}
+              ${isItemDelivery ? '<span class="cart-item-delivery-badge">🛵 Entrega</span>' : ''}
+            </div>
             <div class="order-item-unit-price">${formatMoney(item.unitPrice)} un.</div>
           </div>
           <div class="order-item-subtotal">${formatMoney(itemSubtotal)}</div>
@@ -1324,6 +1340,15 @@
       el.rcKitchenTotalItemsVal.textContent = `${totalQtdItens} item(ns)`;
     }
 
+    // 5.1 Alerta Geral de Pedido para Entrega / Viagem na Cozinha
+    const hasOrderDelivery = (venda.itens && venda.itens.some((item) => isDeliveryObs(item.obsTexto)))
+      || isDeliveryObs(venda.mesaComanda)
+      || isDeliveryObs(venda.nomeCliente);
+
+    if (el.rcKitchenDeliveryBadge) {
+      el.rcKitchenDeliveryBadge.style.display = hasOrderDelivery ? 'block' : 'none';
+    }
+
     // 6. Itens da 1ª Via (Cliente - com valores)
     if (el.rcItemsBody) {
       el.rcItemsBody.innerHTML = '';
@@ -1347,9 +1372,10 @@
           }
 
           if (item.obsTexto) {
+            const isItemDeliv = isDeliveryObs(item.obsTexto);
             const obsDiv = document.createElement('div');
-            obsDiv.className = 'rc-item-obs';
-            obsDiv.textContent = `* ${item.obsTexto}`;
+            obsDiv.className = `rc-item-obs ${isItemDeliv ? 'delivery-client-obs' : ''}`;
+            obsDiv.textContent = `* ${isItemDeliv ? '[🛵 PARA ENTREGA] ' : ''}${item.obsTexto}`;
             el.rcItemsBody.appendChild(obsDiv);
           }
         });
@@ -1361,11 +1387,15 @@
       el.rcKitchenItemsBody.innerHTML = '';
       if (venda.itens) {
         venda.itens.forEach((item) => {
+          const isItemDeliv = isDeliveryObs(item.obsTexto);
+          const prodNome = item.produto ? escapeHtml(item.produto.nome.toUpperCase()) : 'ITEM';
+          const delivPill = isItemDeliv ? '<span class="delivery-item-pill">🛵 ENTREGA</span>' : '';
+
           const kRow = document.createElement('div');
           kRow.className = 'rc-item-row kitchen-item-row';
           kRow.innerHTML = `
             <span class="rc-item-qt" style="font-size: 13px; font-weight: 900;">${item.quantidade}x</span>
-            <span class="rc-item-desc" style="font-size: 12px; font-weight: 800;">${item.produto ? escapeHtml(item.produto.nome.toUpperCase()) : 'ITEM'}</span>
+            <span class="rc-item-desc" style="font-size: 12px; font-weight: 800;">${prodNome}${delivPill}</span>
           `;
           el.rcKitchenItemsBody.appendChild(kRow);
 
@@ -1377,10 +1407,20 @@
           }
 
           if (item.obsTexto) {
-            const kObsDiv = document.createElement('div');
-            kObsDiv.className = 'rc-item-obs kitchen-obs';
-            kObsDiv.innerHTML = `<strong>* OBS:</strong> ${escapeHtml(item.obsTexto)}`;
-            el.rcKitchenItemsBody.appendChild(kObsDiv);
+            if (isItemDeliv) {
+              const delivCallout = document.createElement('div');
+              delivCallout.className = 'rc-kitchen-delivery-callout';
+              delivCallout.innerHTML = `
+                <div class="delivery-callout-tag">🚨 >>> EMBALAR P/ ENTREGA <<< 🚨</div>
+                <div class="delivery-callout-detail">🛵 ACOMPANHAMENTO: ${escapeHtml(item.obsTexto)}</div>
+              `;
+              el.rcKitchenItemsBody.appendChild(delivCallout);
+            } else {
+              const kObsDiv = document.createElement('div');
+              kObsDiv.className = 'rc-item-obs kitchen-obs';
+              kObsDiv.innerHTML = `<strong>* OBS:</strong> ${escapeHtml(item.obsTexto)}`;
+              el.rcKitchenItemsBody.appendChild(kObsDiv);
+            }
           }
         });
       }
@@ -1487,7 +1527,6 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      color: #000000 !important;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
     }
@@ -1687,6 +1726,56 @@
       font-size: 9px;
       margin-top: 4px;
       font-weight: 700;
+    }
+    .rc-kitchen-order-delivery-badge {
+      background: #000000 !important;
+      color: #ffffff !important;
+      font-size: 11px !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.5px;
+      text-align: center;
+      padding: 4px 2px !important;
+      margin: 4px 0 3px 0 !important;
+      border: 2px solid #000000 !important;
+    }
+    .rc-kitchen-delivery-callout {
+      background: #000000 !important;
+      color: #ffffff !important;
+      border: 2px solid #000000 !important;
+      padding: 4px 6px !important;
+      margin: 4px 0 6px 0 !important;
+      text-align: center;
+    }
+    .rc-kitchen-delivery-callout * {
+      color: #ffffff !important;
+      background: transparent !important;
+    }
+    .delivery-callout-tag {
+      font-size: 11px !important;
+      font-weight: 900 !important;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+      display: block;
+    }
+    .delivery-callout-detail {
+      font-size: 10px !important;
+      font-weight: 700 !important;
+      display: block;
+    }
+    .delivery-item-pill {
+      display: inline-block;
+      background: #000000 !important;
+      color: #ffffff !important;
+      font-size: 9px !important;
+      font-weight: 900 !important;
+      padding: 1px 4px !important;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .delivery-client-obs {
+      font-weight: 900 !important;
+      font-size: 10px !important;
     }
   </style>
 </head>

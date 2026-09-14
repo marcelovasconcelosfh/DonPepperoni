@@ -115,6 +115,7 @@ public class DataInitializer implements CommandLineRunner {
         Acompanhamento acAoPonto = salvarAcompanhamento("Ao ponto");
         Acompanhamento acBemPassado = salvarAcompanhamento("Bem passado");
         Acompanhamento acViagem = salvarAcompanhamento("Embalar p/ viagem");
+        Acompanhamento acParaEntrega = salvarAcompanhamento("Para Entrega");
 
         Acompanhamento acComGelo = salvarAcompanhamento("Com Gelo");
         Acompanhamento acSemAcucar = salvarAcompanhamento("Sem Açúcar");
@@ -122,17 +123,17 @@ public class DataInitializer implements CommandLineRunner {
 
         // 2. Categorias Oficiais com Acompanhamentos Associados
         Categoria catALaCarte = salvarCategoria("Pratos À La Carte", Arrays.asList(
-                acArrozBranco, acBatataFrita, acPureBatata, acFarofa, acVinagrete, acSemCebola, acViagem
+                acArrozBranco, acBatataFrita, acPureBatata, acFarofa, acVinagrete, acSemCebola, acViagem, acParaEntrega
         ));
 
         Categoria catProteinas = salvarCategoria("Proteínas & Executivos", Arrays.asList(
                 acArrozBranco, acArrozRefogado, acFeijaoPreto, acFeijaoMulato,
-                acBatataFrita, acPureBatata, acPureJerimum, acFarofa, acVinagrete, acSalada, acOvoFrito, acSemCebola, acViagem
+                acBatataFrita, acPureBatata, acPureJerimum, acFarofa, acVinagrete, acSalada, acOvoFrito, acSemCebola, acViagem, acParaEntrega
         ));
 
         Categoria catMassas = salvarCategoria("Monte sua Massa", Arrays.asList(
                 acEspaguete, acFettuccine, acPenne, acFusilli, acMolhoTomate,
-                acMolhoBranco, acBacon, acCalabresa, acPresunto, acFrangoDesf, acQueijo, acAlho, acViagem
+                acMolhoBranco, acBacon, acCalabresa, acPresunto, acFrangoDesf, acQueijo, acAlho, acViagem, acParaEntrega
         ));
 
         Categoria catSaladas = salvarCategoria("Saladas", Arrays.asList(
