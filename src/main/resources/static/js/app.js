@@ -962,7 +962,7 @@
           <div class="order-item-info">
             <div class="order-item-name">
               ${escapeHtml(item.product.nome)}
-              ${isItemDelivery ? '<span class="cart-item-delivery-badge">🛵 Entrega</span>' : ''}
+              ${isItemDelivery ? '<span class="cart-item-delivery-badge">[ENTREGA]</span>' : ''}
             </div>
             <div class="order-item-unit-price">${formatMoney(item.unitPrice)} un.</div>
           </div>
@@ -1375,7 +1375,7 @@
             const isItemDeliv = isDeliveryObs(item.obsTexto);
             const obsDiv = document.createElement('div');
             obsDiv.className = `rc-item-obs ${isItemDeliv ? 'delivery-client-obs' : ''}`;
-            obsDiv.textContent = `* ${isItemDeliv ? '[🛵 PARA ENTREGA] ' : ''}${item.obsTexto}`;
+            obsDiv.textContent = `* ${isItemDeliv ? '[PARA ENTREGA] ' : ''}${item.obsTexto}`;
             el.rcItemsBody.appendChild(obsDiv);
           }
         });
@@ -1389,7 +1389,7 @@
         venda.itens.forEach((item) => {
           const isItemDeliv = isDeliveryObs(item.obsTexto);
           const prodNome = item.produto ? escapeHtml(item.produto.nome.toUpperCase()) : 'ITEM';
-          const delivPill = isItemDeliv ? '<span class="delivery-item-pill">🛵 ENTREGA</span>' : '';
+          const delivPill = isItemDeliv ? '<span class="delivery-item-pill">[ENTREGA]</span>' : '';
 
           const kRow = document.createElement('div');
           kRow.className = 'rc-item-row kitchen-item-row';
@@ -1411,8 +1411,8 @@
               const delivCallout = document.createElement('div');
               delivCallout.className = 'rc-kitchen-delivery-callout';
               delivCallout.innerHTML = `
-                <div class="delivery-callout-tag">🚨 >>> EMBALAR P/ ENTREGA <<< 🚨</div>
-                <div class="delivery-callout-detail">🛵 ACOMPANHAMENTO: ${escapeHtml(item.obsTexto)}</div>
+                <div class="delivery-callout-tag">>>> EMBALAR P/ ENTREGA <<<</div>
+                <div class="delivery-callout-detail">ACOMPANHAMENTO: ${escapeHtml(item.obsTexto)}</div>
               `;
               el.rcKitchenItemsBody.appendChild(delivCallout);
             } else {
@@ -1451,7 +1451,7 @@
     if (el.rcTotalVal) el.rcTotalVal.textContent = formatMoney(venda.valorTotal);
     if (el.rcPaymentMethod) {
       if (venda.status === 'PENDENTE' || !venda.formaPagamento) {
-        el.rcPaymentMethod.textContent = '🕒 PENDENTE (Aguardando Pagamento)';
+        el.rcPaymentMethod.textContent = 'PENDENTE (Aguardando Pagamento)';
       } else {
         el.rcPaymentMethod.textContent = venda.formaPagamento;
       }
@@ -1497,7 +1497,7 @@
 
     // Clonar o conteúdo para não alterar o elemento visual original
     const clone = receiptEl.cloneNode(true);
-    clone.querySelectorAll('.receipt-cut-edge, .rc-logo-wrap').forEach(node => node.remove());
+    clone.querySelectorAll('img, svg, picture, .receipt-cut-edge, .rc-logo-wrap, .rc-logo-img').forEach(node => node.remove());
 
     const viaCliente = clone.querySelector('#rcViaCliente');
     const cutSeparator = clone.querySelector('#rcCutSeparator');
@@ -1529,6 +1529,9 @@
       padding: 0;
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
+    }
+    img, svg, picture, .rc-logo-wrap, .rc-logo-img {
+      display: none !important;
     }
     body {
       font-family: 'Courier New', Courier, monospace, monospace;

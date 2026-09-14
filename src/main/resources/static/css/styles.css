@@ -1986,19 +1986,12 @@ html, body {
   text-align: center;
 }
 
-.rc-logo-wrap {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 0.5rem;
-}
-
-.rc-logo-img {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid #1a1a1a;
-  transform: scale(1.32);
+.rc-logo-wrap,
+.rc-logo-img,
+.thermal-receipt-paper img,
+.thermal-receipt-paper svg,
+.thermal-receipt-paper picture {
+  display: none !important;
 }
 
 .rc-title {
@@ -3578,9 +3571,12 @@ html, body {
     background: transparent !important;
   }
 
-  .rc-logo-img {
-    filter: grayscale(100%) contrast(180%) !important;
-    max-height: 48px !important;
+  .rc-logo-wrap,
+  .rc-logo-img,
+  .thermal-receipt-paper img,
+  .thermal-receipt-paper svg,
+  .thermal-receipt-paper picture {
+    display: none !important;
   }
 }
 
