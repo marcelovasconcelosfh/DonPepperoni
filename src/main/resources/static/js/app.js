@@ -1470,22 +1470,17 @@
     }
   }
 
-  // --- IMPRESSÃO DE CUPOM TÉRMICO DEDICADA (EPSON / ESC-POS: 2 VIAS) ---
-  function printThermalReceipt(targetMode = 'both') {
+  // --- IMPRESSÃO DE CUPOM TÉRMICO DEDICADA (EPSON / ESC-POS: OPÇÃO B - 1 PÁGINA POR VIA COM CORTE) ---
+  function printSingleVia(targetMode, onComplete) {
     const receiptEl = document.getElementById('thermalReceiptPaper');
     if (!receiptEl) {
-      window.print();
+      if (onComplete) onComplete();
       return;
     }
 
-    // Criar um iframe invisível para isolar a impressão do cupom da página SPA
-    let iframe = document.getElementById('receipt-print-frame');
-    if (iframe) {
-      try { iframe.remove(); } catch (e) {}
-    }
-
-    iframe = document.createElement('iframe');
-    iframe.id = 'receipt-print-frame';
+    const iframeId = 'receipt-print-frame-' + Date.now();
+    const iframe = document.createElement('iframe');
+    iframe.id = iframeId;
     iframe.style.position = 'fixed';
     iframe.style.right = '0';
     iframe.style.bottom = '0';
@@ -1495,7 +1490,7 @@
     iframe.style.zIndex = '-9999';
     document.body.appendChild(iframe);
 
-    // Clonar o conteúdo para não alterar o elemento visual original
+    // Clonar o conteúdo
     const clone = receiptEl.cloneNode(true);
     clone.querySelectorAll('img, svg, picture, .receipt-cut-edge, .rc-logo-wrap, .rc-logo-img').forEach(node => node.remove());
 
@@ -1503,12 +1498,12 @@
     const cutSeparator = clone.querySelector('#rcCutSeparator');
     const viaCozinha = clone.querySelector('#rcViaCozinha');
 
+    if (cutSeparator) cutSeparator.remove();
+
     if (targetMode === 'client') {
-      if (cutSeparator) cutSeparator.remove();
       if (viaCozinha) viaCozinha.remove();
     } else if (targetMode === 'kitchen') {
       if (viaCliente) viaCliente.remove();
-      if (cutSeparator) cutSeparator.remove();
     }
 
     const doc = iframe.contentWindow.document;
@@ -1517,7 +1512,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Cupom - Don Pepperoni</title>
+  <title>Cupom (${targetMode === 'kitchen' ? 'Cozinha' : 'Cliente'}) - Don Pepperoni</title>
   <style>
     @page {
       margin: 0;
@@ -1542,7 +1537,7 @@
       width: 72mm;
       max-width: 72mm;
       margin: 0;
-      padding: 2mm 1mm 12mm 1mm; /* 12mm no rodapé para avanço ideal da bobina térmica */
+      padding: 2mm 1mm 10mm 1mm; /* Espaço para avanço e corte ideal da bobina térmica */
     }
     .thermal-receipt-paper {
       width: 100% !important;
@@ -1707,18 +1702,6 @@
     .rc-total-items-row {
       font-weight: 900;
     }
-    .rc-cut-separator {
-      margin: 16px 0 14px 0;
-      text-align: center;
-      page-break-after: always;
-      break-after: page;
-    }
-    .rc-cut-badge {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.5px;
-      padding: 3px 0;
-    }
     .rc-kitchen-summary {
       font-size: 11px;
       font-weight: 900;
@@ -1780,29 +1763,67 @@
       font-weight: 900 !important;
       font-size: 10px !important;
     }
+    /* Comando Epson FontControl para corte de guilhotina */
+    .epson-cut-command {
+      font-family: 'FontControl', 'control', monospace !important;
+      font-size: 1px !important;
+      line-height: 0 !important;
+      color: transparent !important;
+      height: 0 !important;
+      overflow: hidden !important;
+    }
   </style>
 </head>
 <body>
   ${clone.outerHTML}
+  <div class="epson-cut-command">P</div>
 </body>
 </html>`);
     doc.close();
 
-    // Aguardar renderização interna do iframe antes de imprimir
-    setTimeout(() => {
-      try {
-        iframe.contentWindow.focus();
-        iframe.contentWindow.print();
-      } catch (err) {
-        console.warn('Falha na impressão isolada, recorrendo a window.print():', err);
-        window.print();
-      }
+    let finished = false;
+    const finishAction = () => {
+      if (finished) return;
+      finished = true;
       setTimeout(() => {
         if (iframe && iframe.parentNode) {
           iframe.parentNode.removeChild(iframe);
         }
-      }, 5000);
+        if (onComplete) onComplete();
+      }, 600);
+    };
+
+    setTimeout(() => {
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.onafterprint = () => {
+          finishAction();
+        };
+        iframe.contentWindow.print();
+        // Fallback caso o navegador não emita onafterprint
+        setTimeout(() => {
+          finishAction();
+        }, 1200);
+      } catch (err) {
+        console.warn('Falha na impressão da via:', err);
+        finishAction();
+      }
     }, 250);
+  }
+
+  function printThermalReceipt(targetMode = 'both') {
+    if (targetMode === 'client') {
+      printSingleVia('client');
+    } else if (targetMode === 'kitchen') {
+      printSingleVia('kitchen');
+    } else {
+      // OPÇÃO B: Disparar 1ª via (Cliente - 1 pág), cortar com guilhotina, e em seguida disparar 2ª via (Cozinha - 1 pág), cortando com guilhotina!
+      printSingleVia('client', () => {
+        setTimeout(() => {
+          printSingleVia('kitchen');
+        }, 400);
+      });
+    }
   }
 
   // --- GESTÃO E EDIÇÃO DE PRODUTOS ---
