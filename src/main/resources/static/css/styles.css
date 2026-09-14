@@ -2007,9 +2007,12 @@ html, body {
   letter-spacing: 0.03em;
 }
 
-.rc-cnpj {
+.rc-cnpj,
+.rc-address,
+.rc-city {
   font-size: 0.72rem;
   color: #444;
+  line-height: 1.25;
 }
 
 .rc-divider {

@@ -1530,9 +1530,10 @@
       font-weight: 900;
       letter-spacing: 0.5px;
     }
-    .rc-cnpj {
+    .rc-cnpj, .rc-address, .rc-city {
       font-size: 9px;
       font-weight: 700;
+      line-height: 1.25;
     }
     .rc-divider {
       overflow: hidden;
