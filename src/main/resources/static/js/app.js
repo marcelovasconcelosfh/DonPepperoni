@@ -5,6 +5,19 @@
 (function () {
   'use strict';
 
+  // --- AUTO-DETECÇÃO DE CONTEXT PATH (SUPORTE TOMCAT: ROOT.war OU donpepperoni.war) ---
+  const _rawPath = window.location.pathname;
+  const _contextPath = _rawPath.replace(/\/index\.html$/i, '').replace(/\/$/, '');
+  if (_contextPath && _contextPath !== '') {
+    const _origFetch = window.fetch;
+    window.fetch = function (input, init) {
+      if (typeof input === 'string' && input.startsWith('/api/')) {
+        input = _contextPath + input;
+      }
+      return _origFetch.call(this, input, init);
+    };
+  }
+
   // --- ESTADO DA APLICAÇÃO ---
   const state = {
     products: [],
@@ -30,6 +43,7 @@
     editingOrderPaymentMethod: 'PIX',
     acompanhamentos: [],
     selectedAcompIdsForCat: new Set(),
+    selectedAcompIdsForProd: new Set(),
     editingProductId: null,
     productModalSearchQuery: '',
     productModalSelectedCatId: 'all',
@@ -140,6 +154,7 @@
     receiptModal: document.getElementById('receiptModal'),
     btnCloseReceiptModal: document.getElementById('btnCloseReceiptModal'),
     btnPrintReceipt: document.getElementById('btnPrintReceipt'),
+    toggleAutoPrint: document.getElementById('toggleAutoPrint'),
     btnNewSale: document.getElementById('btnNewSale'),
     rcDateTime: document.getElementById('rcDateTime'),
     rcSenha: document.getElementById('rcSenha'),
@@ -173,6 +188,7 @@
     prodNome: document.getElementById('prodNome'),
     prodPreco: document.getElementById('prodPreco'),
     prodCategoria: document.getElementById('prodCategoria'),
+    prodFuncionario: document.getElementById('prodFuncionario'),
     btnNewProdMode: document.getElementById('btnNewProdMode'),
     btnDeleteProd: document.getElementById('btnDeleteProd'),
     btnSubmitProd: document.getElementById('btnSubmitProd'),
@@ -180,6 +196,14 @@
     inputSearchProdModal: document.getElementById('inputSearchProdModal'),
     selectCatFilterProdModal: document.getElementById('selectCatFilterProdModal'),
     prodTableBody: document.getElementById('prodTableBody'),
+    prodAcompSelectionSection: document.getElementById('prodAcompSelectionSection'),
+    prodAcompSectionTitle: document.getElementById('prodAcompSectionTitle'),
+    prodAcompBadge: document.getElementById('prodAcompBadge'),
+    btnResetProdAcomp: document.getElementById('btnResetProdAcomp'),
+    prodAcompHint: document.getElementById('prodAcompHint'),
+    prodAcompChipsContainer: document.getElementById('prodAcompChipsContainer'),
+    inputQuickNewAcompProd: document.getElementById('inputQuickNewAcompProd'),
+    btnQuickAddAcompProd: document.getElementById('btnQuickAddAcompProd'),
 
     // Modal de Gestão de Categorias
     btnOpenCategoryModal: document.getElementById('btnOpenCategoryModal'),
@@ -639,11 +663,34 @@
   }
 
   // --- GERENCIAMENTO DO CARRINHO ---
+  function syncEmployeeDiscount() {
+    const employeeDiscount = state.cart.reduce((sum, it) => sum + (it.isFuncionario ? (it.quantity * 2.0) : 0), 0);
+    if (el.inputDiscount) {
+      el.inputDiscount.value = employeeDiscount > 0 ? employeeDiscount.toFixed(2) : '';
+    }
+  }
+
+  function toggleEmployeeDiscount(productId) {
+    const item = state.cart.find((it) => it.product.id === productId);
+    if (!item) return;
+    item.isFuncionario = !item.isFuncionario;
+    syncEmployeeDiscount();
+    renderCart();
+    if (item.isFuncionario) {
+      showToast(`👤 Desconto de funcionário (-R$ 2,00) aplicado em ${item.product.nome}!`, 'success');
+    } else {
+      showToast(`Desconto de funcionário removido de ${item.product.nome}.`, 'info');
+    }
+  }
+
   function addToCart(product) {
     const existing = state.cart.find((item) => item.product.id === product.id);
     let isNew = false;
     if (existing) {
       existing.quantity += 1;
+      if (existing.isFuncionario) {
+        syncEmployeeDiscount();
+      }
     } else {
       isNew = true;
       state.cart.push({
@@ -652,6 +699,7 @@
         unitPrice: product.precoBase,
         obsTexto: '',
         showObsInput: false,
+        isFuncionario: false,
       });
     }
 
@@ -753,12 +801,16 @@
       askRemoveFromCart(productId);
     } else {
       item.quantity += delta;
+      if (item.isFuncionario) {
+        syncEmployeeDiscount();
+      }
       renderCart();
     }
   }
 
   function removeFromCart(productId) {
     state.cart = state.cart.filter((it) => it.product.id !== productId);
+    syncEmployeeDiscount();
     renderCart();
   }
 
@@ -787,17 +839,26 @@
     renderCart();
   }
 
-  // --- SUGESTÕES DE ACOMPANHAMENTOS E OBSERVAÇÕES ---
-  function getQuickChips(product) {
-    if (product && product.categoria && product.categoria.id) {
-      const cat = state.categories.find((c) => c.id === product.categoria.id);
-      if (cat && cat.acompanhamentos && cat.acompanhamentos.length > 0) {
-        return cat.acompanhamentos.map((a) => a.nome);
-      }
+  // --- SUGESTÕES DE ACOMPANHAMENTOS E OBSERVAÇÕES (REGRA DE PRODUTO COM FALLBACK PARA CATEGORIA) ---
+  function getAcompanhamentosForProduct(product) {
+    if (!product) return [];
+
+    // 1. REGRA PRINCIPAL: Se houver associação direta de acompanhamentos no produto, usa a do produto
+    if (product.acompanhamentos && Array.isArray(product.acompanhamentos) && product.acompanhamentos.length > 0) {
+      return product.acompanhamentos.map((a) => a.nome);
     }
 
-    // Fallback inteligente caso a categoria não tenha acompanhamentos específicos
-    const catName = product && product.categoria ? product.categoria.nome.toLowerCase() : '';
+    // 2. REGRA DE FALLBACK: Se NÃO houver associação no produto, pega a da categoria
+    let cat = null;
+    if (product.categoria && product.categoria.id) {
+      cat = state.categories.find((c) => c.id === product.categoria.id) || product.categoria;
+    }
+    if (cat && cat.acompanhamentos && Array.isArray(cat.acompanhamentos) && cat.acompanhamentos.length > 0) {
+      return cat.acompanhamentos.map((a) => a.nome);
+    }
+
+    // 3. Fallback inteligente caso a categoria também não tenha acompanhamentos cadastrados
+    const catName = product && product.categoria && product.categoria.nome ? product.categoria.nome.toLowerCase() : '';
     if (catName.includes('massa')) {
       return ['Espaguete', 'Fettuccine', 'Penne', 'Fusilli', 'Molho Tomate', 'Molho Branco', 'Bacon', 'Calabresa', 'Presunto', 'Frango', 'Queijo', 'Alho'];
     }
@@ -808,6 +869,10 @@
       return ['Arroz Branco', 'Arroz Refogado', 'Feijão Preto', 'Feijão Mulato', 'Batata Frita', 'Purê', 'Purê Jerimum', 'Farofa', 'Vinagrete', 'Salada', 'Ovo Frito'];
     }
     return ['Sem cebola', 'Ao ponto', 'Bem passado', 'Embalar p/ viagem'];
+  }
+
+  function getQuickChips(product) {
+    return getAcompanhamentosForProduct(product);
   }
 
   // --- CÁLCULO DE TROCO EM DINHEIRO (CARRINHO) ---
@@ -883,6 +948,15 @@
           </div>
 
           <div class="order-item-extra">
+            ${
+              item.product && item.product.funcionario
+                ? `
+              <button class="btn-item-func ${item.isFuncionario ? 'active' : ''}" type="button" title="Aplicar desconto de funcionário (-R$ 2,00 por unidade)">
+                👤 Funcionário ${item.isFuncionario ? `✓ (-${formatMoney(item.quantity * 2.0)})` : '(-R$ 2)'}
+              </button>
+            `
+                : ''
+            }
             <button class="btn-item-obs ${hasObs ? 'has-obs' : ''}" type="button">
               ✏️ Obs ${hasObs ? '(*)' : ''}
             </button>
@@ -909,6 +983,13 @@
       card.querySelector('.btn-plus').addEventListener('click', () => changeQuantity(item.product.id, 1));
       card.querySelector('.btn-remove-item').addEventListener('click', () => askRemoveFromCart(item.product.id));
       card.querySelector('.btn-item-obs').addEventListener('click', () => toggleObsInput(item.product.id));
+
+      if (item.product && item.product.funcionario) {
+        const btnFunc = card.querySelector('.btn-item-func');
+        if (btnFunc) {
+          btnFunc.addEventListener('click', () => toggleEmployeeDiscount(item.product.id));
+        }
+      }
 
       if (item.showObsInput) {
         const obsInput = card.querySelector('.order-item-obs-input');
@@ -1041,6 +1122,7 @@
         quantidade: item.quantity,
         precoUnitario: item.unitPrice,
         obsTexto: item.obsTexto.trim() || null,
+        funcionario: !!item.isFuncionario,
       })),
     };
 
@@ -1107,6 +1189,7 @@
         quantidade: item.quantity,
         precoUnitario: item.unitPrice,
         obsTexto: item.obsTexto.trim() || null,
+        funcionario: !!item.isFuncionario,
       })),
     };
 
@@ -1133,8 +1216,8 @@
       }
       showToast(msgSucesso, 'success');
 
-      // Abre o comprovante térmico
-      displayReceipt(vendaRealizada);
+      // Abre o comprovante térmico e dispara impressão automática se ativado
+      displayReceipt(vendaRealizada, true);
 
       // Limpa o carrinho e inputs
       clearCart();
@@ -1156,7 +1239,7 @@
   }
 
   // --- EXIBIÇÃO DO CUPOM TÉRMICO ---
-  function displayReceipt(venda) {
+  function displayReceipt(venda, autoPrint = false) {
     const dt = new Date(venda.dataHora || Date.now());
     const day = String(dt.getDate()).padStart(2, '0');
     const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -1221,6 +1304,13 @@
         `;
         el.rcItemsBody.appendChild(itemRow);
 
+        if (item.funcionario) {
+          const funcDiv = document.createElement('div');
+          funcDiv.className = 'rc-item-obs';
+          funcDiv.textContent = '* Desconto Funcionário (-R$ 2,00)';
+          el.rcItemsBody.appendChild(funcDiv);
+        }
+
         if (item.obsTexto) {
           const obsDiv = document.createElement('div');
           obsDiv.className = 'rc-item-obs';
@@ -1260,6 +1350,249 @@
     }
 
     el.receiptModal.style.display = 'flex';
+
+    // Disparo automático de impressão ao finalizar a venda (se autoPrint === true e opção ativada)
+    if (autoPrint) {
+      const isAutoPrintEnabled = el.toggleAutoPrint ? el.toggleAutoPrint.checked : true;
+      if (isAutoPrintEnabled) {
+        setTimeout(() => {
+          printThermalReceipt();
+        }, 150);
+      }
+    }
+  }
+
+  // --- IMPRESSÃO DE CUPOM TÉRMICO DEDICADA (EPSON / ESC-POS) ---
+  function printThermalReceipt() {
+    const receiptEl = document.getElementById('thermalReceiptPaper');
+    if (!receiptEl) {
+      window.print();
+      return;
+    }
+
+    // Criar um iframe invisível para isolar a impressão do cupom da página SPA
+    let iframe = document.getElementById('receipt-print-frame');
+    if (iframe) {
+      try { iframe.remove(); } catch (e) {}
+    }
+
+    iframe = document.createElement('iframe');
+    iframe.id = 'receipt-print-frame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = 'none';
+    iframe.style.zIndex = '-9999';
+    document.body.appendChild(iframe);
+
+    // Clonar o conteúdo para não alterar o elemento visual original
+    const clone = receiptEl.cloneNode(true);
+    clone.querySelectorAll('.receipt-cut-edge, .rc-logo-wrap').forEach(node => node.remove());
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cupom - Don Pepperoni</title>
+  <style>
+    @page {
+      margin: 0;
+      size: auto;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      color: #000000 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      font-family: 'Courier New', Courier, monospace, monospace;
+      font-size: 11px;
+      line-height: 1.25;
+      color: #000000;
+      background: #ffffff;
+      width: 72mm;
+      max-width: 72mm;
+      margin: 0;
+      padding: 2mm 1mm;
+    }
+    .thermal-receipt-paper {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+    .receipt-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rc-header {
+      text-align: center;
+    }
+    .rc-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+    .rc-logo-img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 1px solid #000;
+      filter: grayscale(100%) contrast(200%);
+      display: block;
+      margin: 0 auto;
+    }
+    .rc-title {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .rc-cnpj {
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .rc-divider {
+      overflow: hidden;
+      white-space: nowrap;
+      letter-spacing: -1px;
+      font-weight: 700;
+      font-size: 9px;
+      margin: 2px 0;
+    }
+    .rc-subtitle {
+      font-weight: 900;
+      letter-spacing: 1px;
+      font-size: 11px;
+      text-align: center;
+      margin: 2px 0;
+    }
+    .rc-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .rc-ticket-callout {
+      border: 2px dashed #000;
+      padding: 4px;
+      text-align: center;
+      margin: 4px 0;
+    }
+    .ticket-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .ticket-number {
+      display: block;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+    .rc-client-call-tag {
+      display: inline-block;
+      border: 1.5px solid #000;
+      padding: 2px 4px;
+      margin: 2px 0;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .ticket-id {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .rc-customer {
+      font-size: 10px;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+    .rc-table-head {
+      display: grid;
+      grid-template-columns: 24px 1fr 62px;
+      font-weight: 900;
+      font-size: 10px;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 2px;
+      margin-top: 2px;
+    }
+    .rc-table-head .col-val {
+      text-align: right;
+    }
+    .rc-items-body {
+      margin: 2px 0;
+    }
+    .rc-item-row {
+      display: grid;
+      grid-template-columns: 24px 1fr 62px;
+      margin-bottom: 2px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .rc-item-val {
+      text-align: right;
+    }
+    .rc-item-obs {
+      font-style: italic;
+      font-size: 9px;
+      padding-left: 24px;
+      font-weight: normal;
+    }
+    .rc-totals {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 2px 0;
+    }
+    .rc-totals .total-big {
+      font-size: 12px;
+      font-weight: 900;
+      border-top: 1px dashed #000;
+      padding-top: 2px;
+    }
+    .rc-footer-message {
+      text-align: center;
+      font-size: 9px;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  ${clone.outerHTML}
+</body>
+</html>`);
+    doc.close();
+
+    // Aguardar renderização interna do iframe antes de imprimir
+    setTimeout(() => {
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+      } catch (err) {
+        console.warn('Falha na impressão isolada, recorrendo a window.print():', err);
+        window.print();
+      }
+      setTimeout(() => {
+        if (iframe && iframe.parentNode) {
+          iframe.parentNode.removeChild(iframe);
+        }
+      }, 5000);
+    }, 250);
   }
 
   // --- GESTÃO E EDIÇÃO DE PRODUTOS ---
@@ -1294,6 +1627,7 @@
   function openProductsModal() {
     cancelEditProduct();
     populateProductModalCategories();
+    renderProdAcompChips();
     renderProductManagementList();
     if (el.modalProducts) {
       el.modalProducts.style.display = 'flex';
@@ -1308,6 +1642,117 @@
       el.modalProducts.style.display = 'none';
     }
     cancelEditProduct();
+  }
+
+  function renderProdAcompChips() {
+    if (!el.prodAcompChipsContainer) return;
+    el.prodAcompChipsContainer.innerHTML = '';
+
+    const selectedCount = state.selectedAcompIdsForProd.size;
+    const selectedCatId = el.prodCategoria ? el.prodCategoria.value : null;
+    const cat = selectedCatId ? state.categories.find((c) => String(c.id) === String(selectedCatId)) : null;
+    const catAcompCount = cat && cat.acompanhamentos ? cat.acompanhamentos.length : 0;
+
+    if (selectedCount > 0) {
+      if (el.prodAcompBadge) {
+        el.prodAcompBadge.textContent = `${selectedCount} ${selectedCount === 1 ? 'específico' : 'específicos'}`;
+        el.prodAcompBadge.classList.add('is-specific');
+      }
+      if (el.btnResetProdAcomp) {
+        el.btnResetProdAcomp.style.display = 'inline-block';
+      }
+      if (el.prodAcompHint) {
+        el.prodAcompHint.innerHTML = `🥗 <strong>Opções Exclusivas Ativas:</strong> Este produto possui <strong>${selectedCount} acompanhamento(s) específico(s)</strong>. O cliente só verá estas opções. Para voltar a herdar da categoria, clique em <em>"Usar Padrão da Categoria"</em>.`;
+      }
+    } else {
+      if (el.prodAcompBadge) {
+        el.prodAcompBadge.textContent = catAcompCount > 0 ? `Herdando da categoria (${catAcompCount} opções)` : 'Herdando da categoria';
+        el.prodAcompBadge.classList.remove('is-specific');
+      }
+      if (el.btnResetProdAcomp) {
+        el.btnResetProdAcomp.style.display = 'none';
+      }
+      if (el.prodAcompHint) {
+        const catInfo = cat ? `da categoria <strong>"${escapeHtml(cat.nome)}"</strong> (${catAcompCount} opções)` : 'da categoria selecionada';
+        el.prodAcompHint.innerHTML = `💡 <strong>Herança Automática:</strong> Nenhuma opção exclusiva selecionada. Este produto herdará automaticamente os acompanhamentos ${catInfo}. Se desejar personalizar para este prato, marque os itens abaixo.`;
+      }
+    }
+
+    if (!state.acompanhamentos || state.acompanhamentos.length === 0) {
+      el.prodAcompChipsContainer.innerHTML = `
+        <span style="font-size: 0.78rem; color: var(--text-muted); padding: 0.3rem 0;">
+          Nenhum acompanhamento cadastrado ainda. Use o campo abaixo para criar o primeiro.
+        </span>
+      `;
+      return;
+    }
+
+    state.acompanhamentos.forEach((acomp) => {
+      const isSelected = state.selectedAcompIdsForProd.has(acomp.id);
+      const chip = document.createElement('div');
+      chip.className = `acomp-select-chip ${isSelected ? 'is-selected' : ''}`;
+      chip.dataset.acompId = acomp.id;
+      chip.innerHTML = `
+        <span>${escapeHtml(acomp.nome)}</span>
+        <span class="chip-symbol">${isSelected ? '✓' : '+'}</span>
+      `;
+
+      chip.addEventListener('click', () => {
+        if (state.selectedAcompIdsForProd.has(acomp.id)) {
+          state.selectedAcompIdsForProd.delete(acomp.id);
+        } else {
+          state.selectedAcompIdsForProd.add(acomp.id);
+        }
+        renderProdAcompChips();
+      });
+
+      el.prodAcompChipsContainer.appendChild(chip);
+    });
+  }
+
+  async function handleQuickAddAcompProd() {
+    if (!el.inputQuickNewAcompProd) return;
+    const nome = el.inputQuickNewAcompProd.value.trim();
+    if (!nome) {
+      showToast('Digite o nome do novo acompanhamento.', 'info');
+      el.inputQuickNewAcompProd.focus();
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/acompanhamentos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome: nome }),
+      });
+
+      if (!response.ok) {
+        const errData = await response.json();
+        throw new Error(errData.erro || 'Falha ao cadastrar acompanhamento.');
+      }
+
+      const novoAcomp = await response.json();
+
+      const exists = state.acompanhamentos.some((a) => a.id === novoAcomp.id);
+      if (!exists) {
+        state.acompanhamentos.push(novoAcomp);
+        state.acompanhamentos.sort((a, b) => a.nome.localeCompare(b.nome));
+      }
+
+      state.selectedAcompIdsForProd.add(novoAcomp.id);
+      el.inputQuickNewAcompProd.value = '';
+      renderProdAcompChips();
+      showToast(`Acompanhamento "${novoAcomp.nome}" criado e selecionado para o produto!`, 'success');
+    } catch (err) {
+      console.error('Erro ao cadastrar acompanhamento:', err);
+      showToast(err.message || 'Erro ao cadastrar acompanhamento.', 'error');
+    }
+  }
+
+  function resetAcompToCategory() {
+    state.selectedAcompIdsForProd.clear();
+    renderProdAcompChips();
+    showToast('Acompanhamentos redefinidos para herdar o padrão da categoria.', 'info');
   }
 
   function renderProductManagementList() {
@@ -1333,7 +1778,7 @@
     if (filtered.length === 0) {
       el.prodTableBody.innerHTML = `
         <tr>
-          <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+          <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
             Nenhum produto encontrado.
           </td>
         </tr>
@@ -1344,6 +1789,23 @@
     filtered.forEach((prod) => {
       const isEditing = state.editingProductId === prod.id;
       const catNome = prod.categoria ? prod.categoria.nome : 'Sem categoria';
+
+      // Acompanhamentos: Específicos vs Herdados da Categoria
+      let acompHtml = '';
+      const hasSpecific = prod.acompanhamentos && Array.isArray(prod.acompanhamentos) && prod.acompanhamentos.length > 0;
+      if (hasSpecific) {
+        const acompNames = prod.acompanhamentos.map((a) => a.nome).join(', ');
+        acompHtml = `<span class="prod-acomp-pill" title="Específicos do produto: ${escapeHtml(acompNames)}">🥗 ${prod.acompanhamentos.length} ${prod.acompanhamentos.length === 1 ? 'específico' : 'específicos'}</span>`;
+      } else {
+        const cat = prod.categoria && prod.categoria.id ? state.categories.find((c) => c.id === prod.categoria.id) || prod.categoria : null;
+        const catCount = cat && cat.acompanhamentos && Array.isArray(cat.acompanhamentos) ? cat.acompanhamentos.length : 0;
+        if (catCount > 0) {
+          const catAcompNames = cat.acompanhamentos.map((a) => a.nome).join(', ');
+          acompHtml = `<span class="prod-acomp-pill is-inherited" title="Herdando da categoria (${cat.nome}): ${escapeHtml(catAcompNames)}">📁 Herda da cat. (${catCount})</span>`;
+        } else {
+          acompHtml = `<span class="prod-acomp-pill is-empty" title="Sem acompanhamentos cadastrados">Nenhum</span>`;
+        }
+      }
 
       const tr = document.createElement('tr');
       if (isEditing) tr.className = 'is-row-editing';
@@ -1358,6 +1820,14 @@
         </td>
         <td class="prod-col-cat">
           <span class="prod-cat-pill">${escapeHtml(catNome)}</span>
+        </td>
+        <td class="prod-col-acomps">
+          ${acompHtml}
+        </td>
+        <td class="prod-col-func">
+          ${prod.funcionario 
+            ? '<span class="badge-prod-func active" title="Habilita abatimento de R$ 2,00 na venda">👤 -R$ 2,00</span>' 
+            : '<span class="badge-prod-func inactive">—</span>'}
         </td>
         <td class="prod-col-price">
           <span class="prod-price-cell">${formatMoney(prod.precoBase)}</span>
@@ -1404,6 +1874,9 @@
     if (el.prodCategoria) {
       el.prodCategoria.value = prod.categoria ? prod.categoria.id : '';
     }
+    if (el.prodFuncionario) {
+      el.prodFuncionario.checked = !!prod.funcionario;
+    }
 
     if (el.prodFormActionTitle) {
       el.prodFormActionTitle.textContent = `Editando Produto: ${prod.nome}`;
@@ -1422,6 +1895,13 @@
       el.prodFormBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
+    // Carrega acompanhamentos específicos deste produto
+    state.selectedAcompIdsForProd.clear();
+    if (prod.acompanhamentos && Array.isArray(prod.acompanhamentos)) {
+      prod.acompanhamentos.forEach((a) => state.selectedAcompIdsForProd.add(a.id));
+    }
+    renderProdAcompChips();
+
     renderProductManagementList();
   }
 
@@ -1431,6 +1911,7 @@
     if (el.prodNome) el.prodNome.value = '';
     if (el.prodPreco) el.prodPreco.value = '';
     if (el.prodCategoria) el.prodCategoria.value = '';
+    if (el.prodFuncionario) el.prodFuncionario.checked = false;
 
     if (el.prodFormActionTitle) {
       el.prodFormActionTitle.textContent = 'Cadastrar Novo Produto';
@@ -1447,6 +1928,9 @@
     if (el.prodFormBox) {
       el.prodFormBox.classList.remove('is-editing');
     }
+
+    state.selectedAcompIdsForProd.clear();
+    renderProdAcompChips();
 
     renderProductManagementList();
   }
@@ -1467,6 +1951,8 @@
       nome: nome,
       precoBase: preco,
       categoria: { id: Number(catId) },
+      acompanhamentos: Array.from(state.selectedAcompIdsForProd).map((id) => ({ id })),
+      funcionario: el.prodFuncionario ? el.prodFuncionario.checked : false,
     };
 
     if (state.editingProductId) {
@@ -1491,7 +1977,7 @@
           state.products[idx] = prodAtualizado;
         }
 
-        // Atualiza itens no carrinho se o preço/nome mudou
+        // Atualiza itens no carrinho se o preço/nome/acompanhamentos mudaram
         state.cart.forEach((item) => {
           if (item.product.id === prodAtualizado.id) {
             item.product = prodAtualizado;
@@ -2004,7 +2490,8 @@
         if (el.appSidebar) el.appSidebar.classList.remove('collapsed');
         return;
       }
-      const isCollapsed = localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+      const savedPref = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      const isCollapsed = savedPref !== null ? savedPref === '1' : window.innerWidth <= 1150;
       if (isCollapsed && el.appSidebar) {
         el.appSidebar.classList.add('collapsed');
         updateSidebarCollapseIcon(true);
@@ -2576,8 +3063,8 @@
       closeReceivePaymentModal();
       showToast(`Pedido #${(order.id % 1000).toString().padStart(3, '0')} recebido com sucesso!`, 'success');
 
-      // Emite o cupom térmico no caixa
-      displayReceipt(vendaFinalizada);
+      // Emite o cupom térmico no caixa com disparo automático
+      displayReceipt(vendaFinalizada, true);
 
       // Recarrega a tabela de pedidos e métricas
       loadOrders();
@@ -2652,6 +3139,7 @@
         quantity: it.quantidade || 1,
         unitPrice: Number(it.precoUnitario != null ? it.precoUnitario : (it.produto ? it.produto.precoBase : 0)),
         obsTexto: it.obsTexto || '',
+        funcionario: !!it.funcionario,
       })),
     };
 
@@ -2746,6 +3234,15 @@
             <div class="edit-item-unit-price">${formatMoney(item.unitPrice)} un.</div>
           </div>
           <div class="edit-item-actions">
+            ${
+              item.product && item.product.funcionario
+                ? `
+              <button type="button" class="btn-item-func ${item.funcionario ? 'active' : ''} btn-edit-item-func" data-idx="${index}" title="Aplicar desconto de funcionário (-R$ 2,00 por unidade)">
+                👤 Func. ${item.funcionario ? `✓ (-${formatMoney(item.quantity * 2.0)})` : '(-R$ 2)'}
+              </button>
+            `
+                : ''
+            }
             <div class="edit-qty-ctrl">
               <button type="button" class="edit-qty-btn btn-edit-minus" data-idx="${index}">-</button>
               <span class="edit-qty-val">${item.quantity}</span>
@@ -2761,6 +3258,18 @@
       row.querySelector('.btn-edit-minus').addEventListener('click', () => changeEditItemQuantity(index, -1));
       row.querySelector('.btn-edit-plus').addEventListener('click', () => changeEditItemQuantity(index, 1));
       row.querySelector('.btn-remove-edit-item').addEventListener('click', () => askRemoveEditItem(index));
+
+      const btnEditFunc = row.querySelector('.btn-edit-item-func');
+      if (btnEditFunc) {
+        btnEditFunc.addEventListener('click', () => {
+          item.funcionario = !item.funcionario;
+          const funcDiscount = state.editingOrder.itens.reduce((sum, it) => sum + (it.funcionario ? (it.quantity * 2.0) : 0), 0);
+          if (el.editOrderDiscount) {
+            el.editOrderDiscount.value = funcDiscount > 0 ? funcDiscount.toFixed(2) : '';
+          }
+          renderEditOrderItems();
+        });
+      }
       row.querySelector('.edit-item-obs-input').addEventListener('input', (e) => {
         item.obsTexto = e.target.value;
       });
@@ -2864,6 +3373,7 @@
         quantidade: it.quantity,
         precoUnitario: it.unitPrice,
         obsTexto: it.obsTexto ? it.obsTexto.trim() : null,
+        funcionario: !!it.funcionario,
       })),
     };
 
@@ -3787,8 +4297,23 @@
     });
 
     el.btnPrintReceipt.addEventListener('click', () => {
-      window.print();
+      printThermalReceipt();
     });
+
+    // Controle de Impressão Automática (persistido no localStorage)
+    if (el.toggleAutoPrint) {
+      const savedAutoPrint = localStorage.getItem('donpepperoni_autoprint');
+      el.toggleAutoPrint.checked = savedAutoPrint !== null ? savedAutoPrint === 'true' : true;
+      el.toggleAutoPrint.addEventListener('change', (e) => {
+        localStorage.setItem('donpepperoni_autoprint', e.target.checked);
+        showToast(
+          e.target.checked
+            ? '⚡ Impressão automática ativada!'
+            : 'Impressão automática desativada (use o botão manual).',
+          'info'
+        );
+      });
+    }
 
     // Modal de Gestão de Produtos
     if (el.btnOpenProductsModal) {
@@ -3815,6 +4340,25 @@
     }
     if (el.formProduct) {
       el.formProduct.addEventListener('submit', handleProductFormSubmit);
+    }
+    if (el.btnResetProdAcomp) {
+      el.btnResetProdAcomp.addEventListener('click', resetAcompToCategory);
+    }
+    if (el.btnQuickAddAcompProd) {
+      el.btnQuickAddAcompProd.addEventListener('click', handleQuickAddAcompProd);
+    }
+    if (el.inputQuickNewAcompProd) {
+      el.inputQuickNewAcompProd.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleQuickAddAcompProd();
+        }
+      });
+    }
+    if (el.prodCategoria) {
+      el.prodCategoria.addEventListener('change', () => {
+        renderProdAcompChips();
+      });
     }
     if (el.inputSearchProdModal) {
       el.inputSearchProdModal.addEventListener('input', (e) => {

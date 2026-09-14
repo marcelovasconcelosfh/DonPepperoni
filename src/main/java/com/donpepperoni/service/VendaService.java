@@ -101,6 +101,7 @@ public class VendaService {
             BigDecimal preco = itemDTO.getPrecoUnitario() != null ? itemDTO.getPrecoUnitario() : produto.getPrecoBase();
             item.setPrecoUnitario(preco);
             item.setObsTexto(itemDTO.getObsTexto());
+            item.setFuncionario(itemDTO.getFuncionario() != null ? itemDTO.getFuncionario() : false);
 
             total = total.add(preco.multiply(BigDecimal.valueOf(item.getQuantidade())));
             novaVenda.getItens().add(item);
@@ -209,6 +210,7 @@ public class VendaService {
             BigDecimal preco = itemDTO.getPrecoUnitario() != null ? itemDTO.getPrecoUnitario() : produto.getPrecoBase();
             item.setPrecoUnitario(preco);
             item.setObsTexto(itemDTO.getObsTexto() != null && !itemDTO.getObsTexto().trim().isEmpty() ? itemDTO.getObsTexto().trim() : null);
+            item.setFuncionario(itemDTO.getFuncionario() != null ? itemDTO.getFuncionario() : false);
 
             total = total.add(preco.multiply(BigDecimal.valueOf(item.getQuantidade())));
             vendaExistente.getItens().add(item);

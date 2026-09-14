@@ -23,6 +23,10 @@ public class Acompanhamento {
     @JsonIgnore
     private List<Categoria> categorias = new ArrayList<>();
 
+    @ManyToMany(mappedBy = "acompanhamentos")
+    @JsonIgnore
+    private List<Produto> produtos = new ArrayList<>();
+
     public Acompanhamento() {}
 
     public Acompanhamento(String nome) {
@@ -41,4 +45,7 @@ public class Acompanhamento {
 
     public List<Categoria> getCategorias() { return categorias; }
     public void setCategorias(List<Categoria> categorias) { this.categorias = categorias; }
+
+    public List<Produto> getProdutos() { return produtos; }
+    public void setProdutos(List<Produto> produtos) { this.produtos = produtos; }
 }

@@ -35,6 +35,15 @@ public class ProdutoController {
         }
     }
 
+    @GetMapping("/{id}/acompanhamentos")
+    public ResponseEntity<?> obterAcompanhamentos(@PathVariable Long id) {
+        try {
+            return ResponseEntity.ok(produtoService.obterAcompanhamentosEfetivos(id));
+        } catch (IllegalArgumentException | NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("erro", e.getMessage()));
+        }
+    }
+
     @PostMapping
     public ResponseEntity<?> criar(@RequestBody Produto produto) {
         try {

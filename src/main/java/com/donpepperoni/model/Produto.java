@@ -30,6 +30,17 @@ public class Produto {
     )
     private List<OpcaoGrupo> gruposOpcionais;
 
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "produto_acompanhamento",
+        joinColumns = @JoinColumn(name = "produto_id"),
+        inverseJoinColumns = @JoinColumn(name = "acompanhamento_id")
+    )
+    private List<Acompanhamento> acompanhamentos = new java.util.ArrayList<>();
+
+    @Column(name = "funcionario")
+    private Boolean funcionario = false;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getNome() { return nome; }
@@ -40,4 +51,8 @@ public class Produto {
     public void setCategoria(Categoria categoria) { this.categoria = categoria; }
     public List<OpcaoGrupo> getGruposOpcionais() { return gruposOpcionais; }
     public void setGruposOpcionais(List<OpcaoGrupo> gruposOpcionais) { this.gruposOpcionais = gruposOpcionais; }
+    public List<Acompanhamento> getAcompanhamentos() { return acompanhamentos; }
+    public void setAcompanhamentos(List<Acompanhamento> acompanhamentos) { this.acompanhamentos = acompanhamentos; }
+    public Boolean getFuncionario() { return funcionario != null ? funcionario : false; }
+    public void setFuncionario(Boolean funcionario) { this.funcionario = funcionario; }
 }

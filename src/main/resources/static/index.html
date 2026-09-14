@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/jpeg" href="images/don-pepperoni-logo.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=5.0">
+  <link rel="stylesheet" href="css/styles.css?v=5.9">
 </head>
 <body>
   <div class="app-layout" id="appLayout">
@@ -420,13 +420,13 @@
                 <th>Itens do Pedido & Acompanhamentos</th>
                 <th style="width: 145px;" id="thOrderStatus">Status</th>
                 <th style="width: 140px;" id="thOrderPayment">Forma Pagto</th>
-                <th style="width: 135px; text-align: right;" class="th-sortable th-sortable-right" id="thSortTotal" data-sort="total" title="Clique para ordenar por Valor Total">
+                <th style="width: 140px; text-align: right;" class="th-sortable th-sortable-right" id="thSortTotal" data-sort="total" title="Clique para ordenar por Valor Total">
                   <div class="th-sort-content th-sort-content-right">
                     <span>Total</span>
                     <span class="sort-icon" id="sortIconTotal">⇅</span>
                   </div>
                 </th>
-                <th style="width: 190px; text-align: center;" id="thOrderActions">Ações</th>
+                <th style="width: 175px; text-align: center;" id="thOrderActions">Ações</th>
               </tr>
             </thead>
             <tbody id="ordersTableBody">
@@ -450,6 +450,13 @@
       <div class="modal-card receipt-card">
         <div class="modal-header-actions">
           <div class="badge-success-tag">Venda Realizada com Sucesso!</div>
+          <div class="auto-print-badge-wrap" title="Disparar impressão do cupom automaticamente ao finalizar cada venda">
+            <label class="auto-print-toggle-label" for="toggleAutoPrint">
+              <input type="checkbox" id="toggleAutoPrint" checked>
+              <span class="auto-print-slider"></span>
+              <span class="auto-print-text">⚡ Impressão Automática</span>
+            </label>
+          </div>
           <button class="btn-close-modal" id="btnCloseReceiptModal">&times;</button>
         </div>
 
@@ -458,9 +465,6 @@
           <div class="receipt-cut-edge top"></div>
           <div class="receipt-content">
             <div class="rc-header">
-              <div class="rc-logo-wrap">
-                <img src="images/don-pepperoni-logo.jpg" alt="Don Pepperoni" class="rc-logo-img">
-              </div>
               <div class="rc-title">Don Pepperoni - Polo</div>
               <div class="rc-cnpj">CNPJ: 32.597.996/0001-50</div>
               <div class="rc-divider">------------------------------------------------</div>
@@ -531,8 +535,8 @@
         </div>
 
         <div class="modal-footer-actions">
-          <button class="btn-print" id="btnPrintReceipt">
-            <span class="icon">🖨️</span> Imprimir Cupom
+          <button class="btn-print" id="btnPrintReceipt" title="Imprimir cupom manualmente na impressora">
+            <span class="icon">🖨️</span> Imprimir Cupom Manual
           </button>
           <button class="btn-primary" id="btnNewSale">
             <span class="icon">✨</span> Novo Pedido
@@ -583,6 +587,45 @@
                 </div>
               </div>
 
+              <!-- FLAG DE FUNCIONÁRIO (DESCONTO DE R$ 2,00 NA VENDA) -->
+              <div class="prod-funcionario-flag-wrap">
+                <label class="prod-flag-toggle-label" for="prodFuncionario">
+                  <input type="checkbox" id="prodFuncionario" class="prod-flag-checkbox">
+                  <span class="prod-flag-slider"></span>
+                  <div class="prod-flag-text-wrap">
+                    <span class="prod-flag-title">👤 Desconto de Funcionário</span>
+                    <span class="prod-flag-desc">Habilita abatimento automático de <strong>R$ 2,00</strong> na venda quando marcado no caixa/PDV.</span>
+                  </div>
+                </label>
+              </div>
+
+              <!-- SEÇÃO DE CONFIGURAÇÃO DE ACOMPANHAMENTOS DO PRODUTO -->
+              <div class="prod-acomp-selection-section" id="prodAcompSelectionSection">
+                <div class="prod-acomp-header">
+                  <div class="prod-acomp-header-left">
+                    <span class="prod-acomp-title" id="prodAcompSectionTitle">🥗 Acompanhamentos do Produto</span>
+                    <span class="prod-acomp-count-badge" id="prodAcompBadge">Herdando da categoria</span>
+                  </div>
+                  <button type="button" class="btn-reset-prod-acomp" id="btnResetProdAcomp" title="Limpar acompanhamentos específicos e voltar a herdar da categoria selecionada" style="display: none;">
+                    🔄 Usar Padrão da Categoria
+                  </button>
+                </div>
+                <p class="prod-acomp-hint" id="prodAcompHint">
+                  💡 <strong>Regra:</strong> Se você não selecionar acompanhamentos específicos, este produto herdará automaticamente os acompanhamentos de sua categoria. Marque abaixo apenas se desejar opções exclusivas para este produto.
+                </p>
+
+                <div class="prod-acomp-chips-grid" id="prodAcompChipsContainer">
+                  <!-- Chips gerados via JS -->
+                </div>
+
+                <div class="prod-quick-new-acomp-row">
+                  <input type="text" id="inputQuickNewAcompProd" placeholder="Cadastrar novo acompanhamento rápido..." maxlength="60" autocomplete="off">
+                  <button type="button" class="btn-quick-add-acomp" id="btnQuickAddAcompProd">
+                    <span>+</span> Criar & Incluir
+                  </button>
+                </div>
+              </div>
+
               <div class="prod-form-actions-bar">
                 <div class="prod-left-actions">
                   <button type="button" class="btn-new-prod-clear" id="btnNewProdMode" title="Iniciar cadastro de novo produto">
@@ -623,6 +666,8 @@
                   <tr>
                     <th>Produto</th>
                     <th>Categoria</th>
+                    <th>Acompanhamentos</th>
+                    <th>Desconto Func.</th>
                     <th style="text-align: right;">Preço Base</th>
                     <th style="text-align: right;">Ações</th>
                   </tr>
@@ -1244,6 +1289,6 @@
     <!-- TOAST DE NOTIFICAÇÃO -->
     <div class="toast-container" id="toastContainer"></div>
 
-  <script src="js/app.js?v=5.0"></script>
+  <script src="js/app.js?v=5.9"></script>
 </body>
 </html>

@@ -30,6 +30,9 @@ public class VendaItem {
     @Column(name = "obs_texto", columnDefinition = "TEXT")
     private String obsTexto;
 
+    @Column(name = "funcionario")
+    private Boolean funcionario = false;
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Venda getVenda() { return venda; }
@@ -42,4 +45,6 @@ public class VendaItem {
     public void setPrecoUnitario(BigDecimal precoUnitario) { this.precoUnitario = precoUnitario; }
     public String getObsTexto() { return obsTexto; }
     public void setObsTexto(String obsTexto) { this.obsTexto = obsTexto; }
+    public Boolean getFuncionario() { return funcionario != null ? funcionario : false; }
+    public void setFuncionario(Boolean funcionario) { this.funcionario = funcionario; }
 }

@@ -1,13 +1,17 @@
 package com.donpepperoni.service;
 
+import com.donpepperoni.model.Acompanhamento;
 import com.donpepperoni.model.Categoria;
 import com.donpepperoni.model.Produto;
+import com.donpepperoni.repository.AcompanhamentoRepository;
 import com.donpepperoni.repository.CategoriaRepository;
 import com.donpepperoni.repository.ProdutoRepository;
 import com.donpepperoni.repository.VendaItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -16,13 +20,16 @@ public class ProdutoService {
     private final ProdutoRepository produtoRepository;
     private final CategoriaRepository categoriaRepository;
     private final VendaItemRepository vendaItemRepository;
+    private final AcompanhamentoRepository acompanhamentoRepository;
 
     public ProdutoService(ProdutoRepository produtoRepository,
                           CategoriaRepository categoriaRepository,
-                          VendaItemRepository vendaItemRepository) {
+                          VendaItemRepository vendaItemRepository,
+                          AcompanhamentoRepository acompanhamentoRepository) {
         this.produtoRepository = produtoRepository;
         this.categoriaRepository = categoriaRepository;
         this.vendaItemRepository = vendaItemRepository;
+        this.acompanhamentoRepository = acompanhamentoRepository;
     }
 
     public List<Produto> listarTodos() {
@@ -34,6 +41,21 @@ public class ProdutoService {
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado com id: " + id));
     }
 
+    /**
+     * Regra de Negócio: Se o produto possuir acompanhamentos associados, retorna-os.
+     * Caso não possua, herda os acompanhamentos de sua categoria.
+     */
+    public List<Acompanhamento> obterAcompanhamentosEfetivos(Long produtoId) {
+        Produto produto = buscarPorId(produtoId);
+        if (produto.getAcompanhamentos() != null && !produto.getAcompanhamentos().isEmpty()) {
+            return produto.getAcompanhamentos();
+        }
+        if (produto.getCategoria() != null && produto.getCategoria().getAcompanhamentos() != null) {
+            return produto.getCategoria().getAcompanhamentos();
+        }
+        return Collections.emptyList();
+    }
+
     @Transactional
     public Produto salvar(Produto produto) {
         validarProduto(produto);
@@ -42,6 +64,10 @@ public class ProdutoService {
                     .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada com id: " + produto.getCategoria().getId()));
             produto.setCategoria(cat);
         }
+        if (produto.getAcompanhamentos() != null) {
+            produto.setAcompanhamentos(resolverAcompanhamentos(produto.getAcompanhamentos()));
+        }
+        produto.setFuncionario(produto.getFuncionario() != null ? produto.getFuncionario() : false);
         return produtoRepository.save(produto);
     }
 
@@ -52,6 +78,7 @@ public class ProdutoService {
 
         produtoExistente.setNome(dadosAtualizados.getNome().trim());
         produtoExistente.setPrecoBase(dadosAtualizados.getPrecoBase());
+        produtoExistente.setFuncionario(dadosAtualizados.getFuncionario() != null ? dadosAtualizados.getFuncionario() : false);
 
         if (dadosAtualizados.getCategoria() != null && dadosAtualizados.getCategoria().getId() != null) {
             Categoria cat = categoriaRepository.findById(dadosAtualizados.getCategoria().getId())
@@ -61,7 +88,22 @@ public class ProdutoService {
             produtoExistente.setCategoria(null);
         }
 
+        if (dadosAtualizados.getAcompanhamentos() != null) {
+            produtoExistente.setAcompanhamentos(resolverAcompanhamentos(dadosAtualizados.getAcompanhamentos()));
+        }
+
         return produtoRepository.save(produtoExistente);
+    }
+
+    private List<Acompanhamento> resolverAcompanhamentos(List<Acompanhamento> acompanhamentos) {
+        if (acompanhamentos == null) return new ArrayList<>();
+        List<Acompanhamento> resolvidos = new ArrayList<>();
+        for (Acompanhamento a : acompanhamentos) {
+            if (a != null && a.getId() != null) {
+                acompanhamentoRepository.findById(a.getId()).ifPresent(resolvidos::add);
+            }
+        }
+        return resolvidos;
     }
 
     @Transactional
