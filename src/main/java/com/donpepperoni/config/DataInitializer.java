@@ -62,6 +62,62 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+        try {
+            jdbcTemplate.execute("ALTER TABLE produto ADD COLUMN IF NOT EXISTS ordem INTEGER DEFAULT 0");
+            Integer qtdZerada = jdbcTemplate.queryForObject("SELECT count(*) FROM produto WHERE ordem IS NULL OR ordem = 0", Integer.class);
+            Integer totalProds = jdbcTemplate.queryForObject("SELECT count(*) FROM produto", Integer.class);
+            if (qtdZerada != null && totalProds != null && totalProds > 0 && qtdZerada.equals(totalProds)) {
+                jdbcTemplate.execute("UPDATE produto SET ordem = id WHERE ordem IS NULL OR ordem = 0");
+                System.out.println(">>> Ordem sequencial inicial atribuída aos produtos no banco.");
+            }
+        } catch (Exception e) {
+            System.out.println(">>> Verificação da coluna ordem em produto: " + e.getMessage());
+        }
+
+        try {
+            jdbcTemplate.execute("ALTER TABLE categoria ADD COLUMN IF NOT EXISTS ordem INTEGER DEFAULT 0");
+            Integer qtdZerada = jdbcTemplate.queryForObject("SELECT count(*) FROM categoria WHERE ordem IS NULL OR ordem = 0", Integer.class);
+            Integer totalCats = jdbcTemplate.queryForObject("SELECT count(*) FROM categoria", Integer.class);
+            if (qtdZerada != null && totalCats != null && totalCats > 0 && qtdZerada.equals(totalCats)) {
+                jdbcTemplate.execute("UPDATE categoria SET ordem = id WHERE ordem IS NULL OR ordem = 0");
+                System.out.println(">>> Ordem sequencial inicial atribuída às categorias no banco.");
+            }
+        } catch (Exception e) {
+            System.out.println(">>> Verificação da coluna ordem em categoria: " + e.getMessage());
+        }
+
+        try {
+            jdbcTemplate.execute("ALTER TABLE categoria_acompanhamento ADD COLUMN IF NOT EXISTS ordem INTEGER DEFAULT 0");
+            jdbcTemplate.execute("ALTER TABLE produto_acompanhamento ADD COLUMN IF NOT EXISTS ordem INTEGER DEFAULT 0");
+
+            jdbcTemplate.execute("""
+                WITH ca_ranked AS (
+                    SELECT ctid, ROW_NUMBER() OVER (PARTITION BY categoria_id ORDER BY ctid) - 1 AS r
+                    FROM categoria_acompanhamento
+                    WHERE ordem IS NULL OR ordem = 0
+                )
+                UPDATE categoria_acompanhamento ca
+                SET ordem = ca_ranked.r
+                FROM ca_ranked
+                WHERE ca.ctid = ca_ranked.ctid
+            """);
+
+            jdbcTemplate.execute("""
+                WITH pa_ranked AS (
+                    SELECT ctid, ROW_NUMBER() OVER (PARTITION BY produto_id ORDER BY ctid) - 1 AS r
+                    FROM produto_acompanhamento
+                    WHERE ordem IS NULL OR ordem = 0
+                )
+                UPDATE produto_acompanhamento pa
+                SET ordem = pa_ranked.r
+                FROM pa_ranked
+                WHERE pa.ctid = pa_ranked.ctid
+            """);
+            System.out.println(">>> Colunas de ordem verificadas em categoria_acompanhamento e produto_acompanhamento.");
+        } catch (Exception e) {
+            System.out.println(">>> Verificação de ordem em acompanhamentos: " + e.getMessage());
+        }
+
         if (categoriaRepository.count() == 0) {
             System.out.println(">>> Catálogo vazio. Inicializando categorias e produtos oficiais do Don Pepperoni...");
             carregarCatalogoOficial();
@@ -124,29 +180,29 @@ public class DataInitializer implements CommandLineRunner {
         // 2. Categorias Oficiais com Acompanhamentos Associados
         Categoria catALaCarte = salvarCategoria("Pratos À La Carte", Arrays.asList(
                 acArrozBranco, acBatataFrita, acPureBatata, acFarofa, acVinagrete, acSemCebola, acViagem, acParaEntrega
-        ));
+        ), 1);
 
         Categoria catProteinas = salvarCategoria("Proteínas & Executivos", Arrays.asList(
                 acArrozBranco, acArrozRefogado, acFeijaoPreto, acFeijaoMulato,
                 acBatataFrita, acPureBatata, acPureJerimum, acFarofa, acVinagrete, acSalada, acOvoFrito, acSemCebola, acViagem, acParaEntrega
-        ));
+        ), 2);
 
         Categoria catMassas = salvarCategoria("Monte sua Massa", Arrays.asList(
                 acEspaguete, acFettuccine, acPenne, acFusilli, acMolhoTomate,
                 acMolhoBranco, acBacon, acCalabresa, acPresunto, acFrangoDesf, acQueijo, acAlho, acViagem, acParaEntrega
-        ));
+        ), 3);
 
         Categoria catSaladas = salvarCategoria("Saladas", Arrays.asList(
                 acVinagrete, acSalada, acSemCebola, acViagem
-        ));
+        ), 4);
 
         Categoria catPorcoes = salvarCategoria("Porções & Adicionais", Arrays.asList(
                 acFarofa, acVinagrete, acViagem
-        ));
+        ), 5);
 
         Categoria catSucos = salvarCategoria("Sucos", Arrays.asList(
                 acComGelo, acSemAcucar, acAdocado, acViagem
-        ));
+        ), 6);
 
         List<Produto> produtos = new ArrayList<>();
 
@@ -316,8 +372,13 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private Categoria salvarCategoria(String nome, List<Acompanhamento> acompanhamentos) {
+        return salvarCategoria(nome, acompanhamentos, 0);
+    }
+
+    private Categoria salvarCategoria(String nome, List<Acompanhamento> acompanhamentos, Integer ordem) {
         Categoria c = new Categoria();
         c.setNome(nome);
+        c.setOrdem(ordem != null ? ordem : 0);
         if (acompanhamentos != null) {
             c.setAcompanhamentos(new ArrayList<>(acompanhamentos));
         }
@@ -325,10 +386,15 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private Produto criarProduto(String nome, String preco, Categoria categoria) {
+        return criarProduto(nome, preco, categoria, 0);
+    }
+
+    private Produto criarProduto(String nome, String preco, Categoria categoria, Integer ordem) {
         Produto p = new Produto();
         p.setNome(nome);
         p.setPrecoBase(new BigDecimal(preco));
         p.setCategoria(categoria);
+        p.setOrdem(ordem != null ? ordem : 0);
         return p;
     }
 }

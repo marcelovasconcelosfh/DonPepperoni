@@ -44,17 +44,22 @@ public class VendaController {
     @PostMapping
     public ResponseEntity<Venda> efetuarVenda(@RequestBody Venda venda) {
         Venda realizada = vendaService.registrarVenda(venda);
+        boolean impresso = false;
         if (realizada.getStatus() == StatusVenda.FINALIZADO) {
-            impressaoService.imprimirCupom(realizada); // Dispara impressão do cupom térmico se já finalizado
+            impresso = impressaoService.imprimirCupom(realizada, "kitchen"); // Dispara sempre a via da cozinha ao finalizar venda
         }
-        return ResponseEntity.status(HttpStatus.CREATED).body(realizada);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .header("X-Cupom-Impresso-RAW", String.valueOf(impresso))
+                .body(realizada);
     }
 
     @PutMapping("/{id}/finalizar")
     public ResponseEntity<Venda> finalizarVenda(@PathVariable Long id, @RequestBody FinalizarVendaDTO dto) {
         Venda finalizada = vendaService.finalizarVenda(id, dto);
-        impressaoService.imprimirCupom(finalizada); // Emite cupom térmico no caixa
-        return ResponseEntity.ok(finalizada);
+        boolean impresso = impressaoService.imprimirCupom(finalizada, "kitchen"); // Dispara sempre a via da cozinha ao finalizar no caixa
+        return ResponseEntity.ok()
+                .header("X-Cupom-Impresso-RAW", String.valueOf(impresso))
+                .body(finalizada);
     }
 
     @PutMapping("/{id}/cancelar")

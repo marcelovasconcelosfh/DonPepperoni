@@ -22,6 +22,9 @@ public class Produto {
     @JoinColumn(name = "categoria_id")
     private Categoria categoria;
 
+    @Column(name = "ordem")
+    private Integer ordem = 0;
+
     @ManyToMany
     @JoinTable(
         name = "produto_opcao_grupo",
@@ -36,6 +39,7 @@ public class Produto {
         joinColumns = @JoinColumn(name = "produto_id"),
         inverseJoinColumns = @JoinColumn(name = "acompanhamento_id")
     )
+    @OrderColumn(name = "ordem")
     private List<Acompanhamento> acompanhamentos = new java.util.ArrayList<>();
 
     @Column(name = "funcionario")
@@ -49,6 +53,8 @@ public class Produto {
     public void setPrecoBase(BigDecimal precoBase) { this.precoBase = precoBase; }
     public Categoria getCategoria() { return categoria; }
     public void setCategoria(Categoria categoria) { this.categoria = categoria; }
+    public Integer getOrdem() { return ordem != null ? ordem : 0; }
+    public void setOrdem(Integer ordem) { this.ordem = ordem != null ? ordem : 0; }
     public List<OpcaoGrupo> getGruposOpcionais() { return gruposOpcionais; }
     public void setGruposOpcionais(List<OpcaoGrupo> gruposOpcionais) { this.gruposOpcionais = gruposOpcionais; }
     public List<Acompanhamento> getAcompanhamentos() { return acompanhamentos; }

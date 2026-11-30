@@ -26,7 +26,7 @@ public class CategoriaService {
     }
 
     public List<Categoria> listarTodas() { 
-        return categoriaRepository.findAll(); 
+        return categoriaRepository.findAllByOrderByOrdemAscIdAsc(); 
     }
 
     public Categoria buscarPorId(Long id) {
@@ -40,6 +40,9 @@ public class CategoriaService {
             throw new IllegalArgumentException("O nome da categoria é obrigatório.");
         }
         categoria.setNome(categoria.getNome().trim());
+        if (categoria.getOrdem() == null) {
+            categoria.setOrdem(0);
+        }
         if (categoria.getAcompanhamentos() != null) {
             categoria.setAcompanhamentos(resolverAcompanhamentos(categoria.getAcompanhamentos()));
         }
@@ -53,6 +56,7 @@ public class CategoriaService {
         }
         Categoria categoriaExistente = buscarPorId(id);
         categoriaExistente.setNome(dadosNovos.getNome().trim());
+        categoriaExistente.setOrdem(dadosNovos.getOrdem() != null ? dadosNovos.getOrdem() : 0);
         if (dadosNovos.getAcompanhamentos() != null) {
             categoriaExistente.setAcompanhamentos(resolverAcompanhamentos(dadosNovos.getAcompanhamentos()));
         }

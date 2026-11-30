@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/jpeg" href="images/don-pepperoni-logo.jpg">
-  <link rel="stylesheet" href="css/styles.css?v=6.4">
+  <link rel="stylesheet" href="css/styles.css?v=9.4">
 </head>
 <body>
   <div class="app-layout" id="appLayout">
@@ -145,12 +145,18 @@
 
       <!-- BARRA DE CATEGORIAS SUSPENSA / FIXA NO TOPO (MÓVEL & DESKTOP) -->
       <div class="categories-sticky-wrapper" id="categoriesStickyWrapper">
+        <button type="button" class="btn-cat-nav btn-cat-prev" id="btnCatPrev" title="Ver categorias anteriores" aria-label="Categorias Anteriores">
+          <span>‹</span>
+        </button>
         <div class="categories-bar" id="categoriesBar">
           <button class="category-pill active" data-category-id="all">
             Todas <span class="badge" id="badgeAll">0</span>
           </button>
           <!-- Categorias dinâmicas injetadas via JS -->
         </div>
+        <button type="button" class="btn-cat-nav btn-cat-next" id="btnCatNext" title="Ver próximas categorias" aria-label="Próximas Categorias">
+          <span>›</span>
+        </button>
       </div>
 
       <!-- PAINEL ESQUERDO: GRADE DE PRODUTOS -->
@@ -392,10 +398,6 @@
             <button class="btn-secondary" id="btnRefreshOrders" type="button" title="Atualizar Lista de Pedidos">
               <span class="icon">🔄</span> Atualizar
             </button>
-
-            <button class="btn-secondary btn-test-data" id="btnGenerateTestData" type="button" title="Gerar dados históricos de vendas para testes (Hoje, Ontem, Últimos 7 dias, Mês Atual e Anterior)">
-              <span class="icon">📊</span> Gerar Vendas de Teste
-            </button>
           </div>
         </div>
 
@@ -467,130 +469,87 @@
             <!-- 1ª VIA: CLIENTE -->
             <div class="rc-section rc-via-cliente" id="rcViaCliente">
               <div class="rc-header">
-                <div class="rc-title">Don Pepperoni - Polo</div>
-                <div class="rc-cnpj">CNPJ: 32.597.996/0001-50</div>
-                <div class="rc-address">Avenida Projetada 01 S/n, S/N, Km 62;loja 18</div>
-                <div class="rc-city">Caruaru - Nova Caruaru</div>
-                <div class="rc-divider">------------------------------------------------</div>
-                <div class="rc-subtitle">** 1ª VIA - CLIENTE **</div>
-                <div class="rc-row" id="rcDateTimeRow">
-                  <span></span>
-                  <span id="rcDateTime">08/Set - 23:30</span>
-                </div>
+                <div class="rc-title rc-mono-text">Don Pepperoni - Polo</div>
+                <div class="rc-cnpj rc-mono-text">CNPJ: 32.597.996/0001-50</div>
+                <div class="rc-address rc-mono-text">Avenida Projetada 01 S/n, S/N, Km 62;loja 18</div>
+                <div class="rc-city rc-mono-text">Caruaru - Nova Caruaru</div>
+                <div class="rc-divider">----------------------------------------</div>
+                <div class="rc-row rc-mono-text" id="rcDateTimeRow">** 1a VIA - CLIENTE **    14/Set - 16:05</div>
               </div>
 
-              <div class="rc-ticket-callout">
-                <span class="ticket-label">SENHA DE ATENDIMENTO</span>
-                <span class="ticket-number" id="rcSenha">#000</span>
-                <div class="rc-client-call-tag" id="rcClientCallTag" style="display: none;">
-                  CHAMAR: <strong id="rcClientCallName"></strong>
-                </div>
-                <span class="ticket-id" id="rcOrderId">ID Pedido: 000</span>
+              <div class="rc-ticket-callout" id="rcTicketBox">
+                <div class="rc-divider">----------------------------------------</div>
+                <div class="rc-ticket-label rc-mono-text" id="rcSenhaBoxLabel">SENHA DE ATENDIMENTO</div>
+                <div class="rc-ticket-number rc-mono-text bold-number" id="rcSenhaBoxNumber">#000</div>
+                <div class="rc-ticket-call rc-mono-text" id="rcSenhaBoxCall" style="display: none;"></div>
+                <div class="rc-ticket-id rc-mono-text" id="rcSenhaBoxId">ID Pedido: 000</div>
+                <div class="rc-divider">----------------------------------------</div>
               </div>
 
-              <div class="rc-divider">------------------------------------------------</div>
               <div class="rc-customer" id="rcCustomerRow" style="display: none;">
-                <div id="rcCustomerNameWrap" style="display: none;">
-                  <span>Cliente: </span><strong id="rcCustomerName"></strong>
-                </div>
-                <div id="rcCustomerDocWrap" style="display: none;">
-                  <span>CPF/CNPJ: </span><span id="rcCustomerDoc"></span>
-                </div>
-                <div class="rc-divider">------------------------------------------------</div>
+                <div class="rc-divider">----------------------------------------</div>
+                <div class="rc-row rc-mono-text" id="rcCustomerNameWrap" style="display: none;">Cliente: <strong id="rcCustomerName"></strong></div>
+                <div class="rc-row rc-mono-text" id="rcCustomerDocWrap" style="display: none;">CPF/CNPJ: <span id="rcCustomerDoc"></span></div>
               </div>
 
-              <div class="rc-table-head">
-                <span class="col-qt">Qt.</span>
-                <span class="col-desc">Descrição</span>
-                <span class="col-val">Valor</span>
-              </div>
-              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-divider">----------------------------------------</div>
+              <div class="rc-table-head rc-mono-text">Qt. Descricao                      Valor</div>
+              <div class="rc-divider">----------------------------------------</div>
 
               <div class="rc-items-body" id="rcItemsBody">
                 <!-- Linhas do cupom geradas dinamicamente -->
               </div>
 
-              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-divider">----------------------------------------</div>
               <div class="rc-totals">
-                <div class="rc-row rc-total-items-row" id="rcTotalItemsRow">
-                  <span>Quantidade de itens:</span>
-                  <strong id="rcTotalItemsVal">0</strong>
-                </div>
-                <div class="rc-row" id="rcSubtotalRow" style="display: none;">
-                  <span>Total itens(=):</span>
-                  <span id="rcSubtotalVal">R$ 0,00</span>
-                </div>
-                <div class="rc-row" id="rcDiscountRow" style="display: none; color: #15803d; font-weight: 700;">
-                  <span>Desconto(-):</span>
-                  <span id="rcDiscountVal">- R$ 0,00</span>
-                </div>
-                <div class="rc-row total-big">
-                  <span>TOTAL(=)</span>
-                  <span id="rcTotalVal">R$ 0,00</span>
-                </div>
-                <div class="rc-row">
-                  <span>Forma de pagamento:</span>
-                  <span id="rcPaymentMethod">PIX</span>
-                </div>
+                <div class="rc-row rc-mono-text rc-total-items-row" id="rcTotalItemsRow">Quantidade de itens:                   0</div>
+                <div class="rc-row rc-mono-text" id="rcSubtotalRow" style="display: none;">Total itens(=):                 R$ 0,00</div>
+                <div class="rc-row rc-mono-text" id="rcDiscountRow" style="display: none; color: #15803d; font-weight: 700;">Desconto(-):                  - R$ 0,00</div>
+                <div class="rc-row rc-mono-text total-big" id="rcTotalRow">TOTAL(=):                       R$ 0,00</div>
+                <div class="rc-row rc-mono-text" id="rcPaymentRow">Forma de pagamento:                 PIX</div>
               </div>
-              <div class="rc-divider">------------------------------------------------</div>
-              <div class="rc-footer-message">
-                Obrigado pela preferência!<br>
-                Acompanhe seu pedido pelo painel de senhas.
-              </div>
+              <div class="rc-divider">----------------------------------------</div>
+              <div class="rc-footer-message rc-mono-text">Obrigado pela preferencia!
+Acompanhe seu pedido pelo painel de senhas.</div>
             </div>
 
             <!-- SEPARADOR DE PICOTE / CORTE -->
             <div class="rc-cut-separator" id="rcCutSeparator">
-              <div class="rc-divider">------------------------------------------------</div>
-              <div class="rc-cut-badge">- - - DESTACAR PARA A COZINHA - - -</div>
-              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-divider">----------------------------------------</div>
+              <div class="rc-cut-badge rc-mono-text">- - - - DESTACAR PARA A COZINHA - - - -</div>
+              <div class="rc-divider">----------------------------------------</div>
             </div>
 
             <!-- 2ª VIA: COZINHA / PRODUÇÃO -->
             <div class="rc-section rc-via-cozinha" id="rcViaCozinha">
               <div class="rc-kitchen-header">
-                <div class="rc-title">Don Pepperoni - Polo</div>
-                <div class="rc-divider">------------------------------------------------</div>
-                <div class="rc-subtitle kitchen-badge">** 2ª VIA - COZINHA / PRODUÇÃO **</div>
-                <div class="rc-row" id="rcKitchenDateTimeRow">
-                  <span>Data/Hora:</span>
-                  <span id="rcKitchenDateTime">08/Set - 23:30</span>
-                </div>
+                <div class="rc-title rc-mono-text">Don Pepperoni - Polo</div>
+                <div class="rc-divider">----------------------------------------</div>
+                <div class="rc-row rc-mono-text" id="rcKitchenDateTimeRow">** 2a VIA - COZINHA **    14/Set - 16:05</div>
               </div>
 
-              <div class="rc-ticket-callout kitchen-callout">
-                <span class="ticket-label">SENHA DE PRODUÇÃO</span>
-                <span class="ticket-number" id="rcKitchenSenha">#000</span>
-                <div class="rc-client-call-tag" id="rcKitchenClientCallTag" style="display: none;">
-                  CHAMAR: <strong id="rcKitchenClientCallName"></strong>
-                </div>
-                <div class="rc-kitchen-order-delivery-badge" id="rcKitchenDeliveryBadge" style="display: none;">
-                  [!] ATENÇÃO: PEDIDO PARA ENTREGA / VIAGEM [!]
-                </div>
-                <span class="ticket-id" id="rcKitchenOrderId">ID Pedido: 000</span>
+              <div class="rc-ticket-callout" id="rcKitchenTicketBox">
+                <div class="rc-divider">----------------------------------------</div>
+                <div class="rc-ticket-label rc-mono-text" id="rcKitchenSenhaBoxLabel">SENHA DE PRODUCAO</div>
+                <div class="rc-ticket-number rc-mono-text bold-number" id="rcKitchenSenhaBoxNumber">#000</div>
+                <div class="rc-ticket-call rc-mono-text" id="rcKitchenSenhaBoxCall" style="display: none;"></div>
+                <div class="rc-ticket-delivery rc-mono-text" id="rcKitchenDeliveryBadge" style="display: none;"></div>
+                <div class="rc-ticket-id rc-mono-text" id="rcKitchenSenhaBoxId">ID Pedido: 000</div>
+                <div class="rc-divider">----------------------------------------</div>
               </div>
 
-              <div class="rc-divider">------------------------------------------------</div>
-              <div class="rc-table-head kitchen-head">
-                <span class="col-qt">Qt.</span>
-                <span class="col-desc">Item / Detalhes de Preparo</span>
-              </div>
-              <div class="rc-divider">------------------------------------------------</div>
+              <div class="rc-divider">----------------------------------------</div>
+              <div class="rc-table-head kitchen-head rc-mono-text">Qt. Item / Detalhes de Preparo</div>
+              <div class="rc-divider">----------------------------------------</div>
 
               <div class="rc-items-body" id="rcKitchenItemsBody">
                 <!-- Linhas de produção da cozinha -->
               </div>
 
-              <div class="rc-divider">------------------------------------------------</div>
-              <div class="rc-row rc-kitchen-summary">
-                <span>QTD TOTAL DE ITENS:</span>
-                <strong id="rcKitchenTotalItemsVal">0 item(ns)</strong>
-              </div>
-              <div class="rc-divider">------------------------------------------------</div>
-              <div class="rc-footer-message kitchen-end">
-                *** FIM DO PEDIDO - PRODUÇÃO ***
-              </div>
+              <div class="rc-divider">----------------------------------------</div>
+              <div class="rc-row rc-mono-text rc-kitchen-summary" id="rcKitchenSummaryRow">QTD TOTAL DE ITENS:                    0</div>
+              <div class="rc-divider">----------------------------------------</div>
+              <div class="rc-footer-message kitchen-end rc-mono-text">*** FIM DO PEDIDO - PRODUCAO ***</div>
             </div>
           </div>
           <div class="receipt-cut-edge bottom"></div>
@@ -606,6 +565,9 @@
             </button>
             <button class="btn-secondary btn-print-sub" id="btnPrintKitchenOnly" title="Imprimir apenas a 2ª Via (Cozinha)">
               🍳 Só Cozinha
+            </button>
+            <button class="btn-secondary btn-print-sub" id="btnPrintBrowserFallback" title="Abrir janela de impressão do navegador (Chrome / Ctrl+P)" style="font-size: 11px; opacity: 0.85;">
+              🌐 Pelo Navegador
             </button>
           </div>
           <button class="btn-primary" id="btnNewSale">
@@ -623,16 +585,21 @@
             <h3>📦 Gestão de Produtos</h3>
             <span class="prod-counter-badge" id="prodModalBadge">0 produtos</span>
           </div>
-          <button class="btn-close-modal" id="btnCloseProductsModal" title="Fechar">&times;</button>
+          <div class="modal-header-btns">
+            <button type="button" class="btn-primary" id="btnHeaderNewProd" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 1rem; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-sm);">
+              <span>＋</span> Novo Produto
+            </button>
+            <button class="btn-close-modal" id="btnCloseProductsModal" title="Fechar">&times;</button>
+          </div>
         </div>
 
         <div class="modal-body prod-modal-body">
-          <!-- FORMULÁRIO RÁPIDO (CRIAR OU EDITAR PRODUTO) -->
-          <div class="prod-form-box" id="prodFormBox">
+          <!-- FORMULÁRIO RÁPIDO (CRIAR OU EDITAR PRODUTO) - INICIA RECOLHIDO -->
+          <div class="prod-form-box" id="prodFormBox" style="display: none;">
             <div class="prod-form-title-row">
               <span class="prod-form-subtitle" id="prodFormActionTitle">Cadastrar Novo Produto</span>
-              <button type="button" class="btn-cancel-edit-prod" id="btnCancelEditProd" style="display: none;">
-                ✕ Cancelar Edição
+              <button type="button" class="btn-cancel-edit-prod" id="btnCancelEditProd">
+                ✕ Fechar Formulário
               </button>
             </div>
             <form id="formProduct" class="prod-form-vertical">
@@ -655,6 +622,10 @@
                     <!-- Preenchido via JS -->
                   </select>
                 </div>
+                <div class="form-group" style="max-width: 120px;">
+                  <label for="prodOrdem">Ordem</label>
+                  <input type="number" id="prodOrdem" min="0" step="1" placeholder="0" title="Ordem de exibição do produto na listagem do balcão/PDV">
+                </div>
               </div>
 
               <!-- FLAG DE FUNCIONÁRIO (DESCONTO DE R$ 2,00 NA VENDA) -->
@@ -669,23 +640,37 @@
                 </label>
               </div>
 
-              <!-- SEÇÃO DE CONFIGURAÇÃO DE ACOMPANHAMENTOS DO PRODUTO -->
+              <!-- SEÇÃO DE CONFIGURAÇÃO E ORDENAÇÃO DE ACOMPANHAMENTOS DO PRODUTO -->
               <div class="prod-acomp-selection-section" id="prodAcompSelectionSection">
                 <div class="prod-acomp-header">
                   <div class="prod-acomp-header-left">
                     <span class="prod-acomp-title" id="prodAcompSectionTitle">🥗 Acompanhamentos do Produto</span>
                     <span class="prod-acomp-count-badge" id="prodAcompBadge">Herdando da categoria</span>
                   </div>
-                  <button type="button" class="btn-reset-prod-acomp" id="btnResetProdAcomp" title="Limpar acompanhamentos específicos e voltar a herdar da categoria selecionada" style="display: none;">
-                    🔄 Usar Padrão da Categoria
-                  </button>
+                  <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <button type="button" class="btn-reset-prod-acomp" id="btnCustomizeProdAcomp" title="Copiar acompanhamentos da categoria para personalizar e ordenar para este produto" style="display: none;">
+                      ✨ Personalizar Acompanhamentos
+                    </button>
+                    <button type="button" class="btn-reset-prod-acomp" id="btnResetProdAcomp" title="Limpar acompanhamentos específicos e voltar a herdar da categoria selecionada" style="display: none;">
+                      🔄 Usar Padrão da Categoria
+                    </button>
+                  </div>
                 </div>
                 <p class="prod-acomp-hint" id="prodAcompHint">
-                  💡 <strong>Regra:</strong> Se você não selecionar acompanhamentos específicos, este produto herdará automaticamente os acompanhamentos de sua categoria. Marque abaixo apenas se desejar opções exclusivas para este produto.
+                  💡 <strong>Regra:</strong> Se você não selecionar acompanhamentos específicos, este produto herdará automaticamente os acompanhamentos de sua categoria na ordem configurada.
                 </p>
 
-                <div class="prod-acomp-chips-grid" id="prodAcompChipsContainer">
-                  <!-- Chips gerados via JS -->
+                <!-- LISTA ORDENADA DOS ACOMPANHAMENTOS ESPECÍFICOS -->
+                <div class="acomp-ordered-list" id="prodAcompOrderedList">
+                  <!-- Gerado via JS -->
+                </div>
+
+                <!-- ACOMPANHAMENTOS DISPONÍVEIS PARA INCLUIR -->
+                <div class="acomp-avail-wrap" id="prodAcompAvailWrap">
+                  <span class="acomp-avail-label">＋ Disponíveis para adicionar a este produto:</span>
+                  <div class="acomp-avail-chips" id="prodAcompAvailableChips">
+                    <!-- Chips gerados via JS -->
+                  </div>
                 </div>
 
                 <div class="prod-quick-new-acomp-row">
@@ -720,6 +705,9 @@
                 <span class="prod-list-hint">💡 Selecione um produto abaixo para visualizar e editar os dados</span>
               </div>
               <div class="prod-list-filters">
+                <button type="button" class="btn-primary" id="btnOpenNewProdModal" style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.42rem 0.85rem; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-sm); white-space: nowrap;">
+                  <span>＋</span> Novo Produto
+                </button>
                 <div class="prod-search-box">
                   <span class="prod-search-icon">🔍</span>
                   <input type="text" id="inputSearchProdModal" placeholder="Buscar por nome..." autocomplete="off">
@@ -734,12 +722,13 @@
               <table class="prod-table">
                 <thead>
                   <tr>
-                    <th>Produto</th>
-                    <th>Categoria</th>
-                    <th>Acompanhamentos</th>
-                    <th>Desconto Func.</th>
-                    <th style="text-align: right;">Preço Base</th>
-                    <th style="text-align: right;">Ações</th>
+                    <th style="width: 70px; text-align: center;">Ordem</th>
+                    <th style="min-width: 220px;">Produto</th>
+                    <th style="width: 150px;">Categoria</th>
+                    <th style="width: 170px;">Acompanhamentos</th>
+                    <th style="width: 130px; text-align: center;">Desconto Func.</th>
+                    <th style="width: 120px; text-align: right; white-space: nowrap;">Preço Base</th>
+                    <th style="width: 195px; min-width: 190px; text-align: right; white-space: nowrap;">Ações</th>
                   </tr>
                 </thead>
                 <tbody id="prodTableBody">
@@ -779,30 +768,44 @@
             <form id="formCategory" class="cat-form-vertical">
               <input type="hidden" id="catEditId" value="">
               <div class="cat-form-inline">
-                <div class="cat-input-group">
+                <div class="cat-input-group cat-input-group-nome">
+                  <label for="catNomeInput" class="form-label-mini">Nome da Categoria</label>
                   <input type="text" id="catNomeInput" placeholder="Ex: Sobremesas, Bebidas Especiais..." required maxlength="80" autocomplete="off">
+                </div>
+                <div class="cat-input-group cat-input-group-ordem">
+                  <label for="catOrdemInput" class="form-label-mini">Ordem</label>
+                  <input type="number" id="catOrdemInput" placeholder="0" min="0" max="999" value="0" autocomplete="off" title="Ordem de exibição no PDV (menores aparecem primeiro)">
                 </div>
                 <button type="submit" class="btn-primary btn-save-cat" id="btnSubmitCat">
                   <span id="btnSubmitCatText">+ Adicionar Categoria</span>
                 </button>
               </div>
 
-              <!-- SELETOR DE MÚLTIPLOS ACOMPANHAMENTOS DA CATEGORIA (EXIBIDO AO CLICAR EM UMA CATEGORIA) -->
+              <!-- SELETOR E ORDENAÇÃO DE ACOMPANHAMENTOS DA CATEGORIA -->
               <div class="cat-acomp-selection-section" id="catAcompSelectionSection" style="display: none;">
                 <div class="cat-acomp-header">
                   <span class="cat-acomp-title" id="catAcompSectionTitle">🥗 Acompanhamentos da Categoria</span>
                   <span class="cat-acomp-count-badge" id="catAcompSelectedCount">0 selecionados</span>
                 </div>
                 <p class="cat-acomp-hint">
-                  Marque ou desmarque os acompanhamentos que o cliente poderá escolher para os pratos desta categoria:
+                  💡 <strong>Ordem de Exibição:</strong> Use as setas ⬆️ ⬇️ ou arraste para definir a ordem em que os acompanhamentos aparecerão para o cliente no balcão e no cardápio.
                 </p>
 
-                <div class="cat-acomp-chips-grid" id="catAcompChipsContainer">
-                  <!-- Chips gerados via JS -->
+                <!-- LISTA ORDENADA DOS ACOMPANHAMENTOS VINCULADOS -->
+                <div class="acomp-ordered-list" id="catAcompOrderedList">
+                  <!-- Gerado via JS -->
+                </div>
+
+                <!-- ACOMPANHAMENTOS DISPONÍVEIS PARA INCLUIR -->
+                <div class="acomp-avail-wrap" id="catAcompAvailWrap">
+                  <span class="acomp-avail-label">＋ Disponíveis para adicionar à categoria:</span>
+                  <div class="acomp-avail-chips" id="catAcompAvailableChips">
+                    <!-- Chips gerados via JS -->
+                  </div>
                 </div>
 
                 <div class="cat-quick-new-acomp-row">
-                  <input type="text" id="inputQuickNewAcomp" placeholder="Cadastrar novo acompanhamento (ex: Batata Rústica, Purê de Mandioquinha)..." maxlength="60" autocomplete="off">
+                  <input type="text" id="inputQuickNewAcomp" placeholder="Cadastrar novo acompanhamento rápido..." maxlength="60" autocomplete="off">
                   <button type="button" class="btn-quick-add-acomp" id="btnQuickAddAcomp">
                     <span>+</span> Criar & Incluir
                   </button>
@@ -821,6 +824,7 @@
               <table class="cat-table">
                 <thead>
                   <tr>
+                    <th style="width: 75px; text-align: center;">Ordem</th>
                     <th>Categoria</th>
                     <th style="text-align: center;">Pratos</th>
                     <th>Acompanhamentos Vinculados</th>
@@ -987,6 +991,46 @@
           </button>
           <button type="button" class="btn-danger-confirm" id="btnConfirmLogout">
             <span>🚪</span> Sim, Sair
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMAÇÃO PARA IMPRESSÃO DA VIA DO CLIENTE -->
+    <div class="modal-overlay" id="modalConfirmClientReceipt" style="display: none;">
+      <div class="modal-card modal-confirm-card modal-confirm-receipt-prompt">
+        <div class="confirm-icon-wrap confirm-icon-receipt">
+          <span class="confirm-icon">🧾</span>
+        </div>
+        <div class="receipt-prompt-badge">
+          <span class="pulse-dot"></span>
+          <span id="promptKitchenStatusText">Via da Cozinha impressa!</span>
+        </div>
+        <h3 class="confirm-title" id="confirmClientReceiptTitle">Imprimir Via do Cliente?</h3>
+        <p class="confirm-message" id="confirmClientReceiptMessage">
+          Deseja imprimir a via do cliente para este pedido?
+        </p>
+        <div class="prompt-order-summary" id="promptOrderSummary">
+          <div class="prompt-summary-item">
+            <span class="prompt-summary-label">Total:</span>
+            <strong class="prompt-summary-value" id="promptOrderTotal">R$ 0,00</strong>
+          </div>
+          <div class="prompt-summary-item">
+            <span class="prompt-summary-label">Pagamento:</span>
+            <span class="prompt-summary-value" id="promptOrderPayment">-</span>
+          </div>
+        </div>
+        <div class="confirm-modal-actions confirm-receipt-actions">
+          <button type="button" class="btn-ghost" id="btnSkipClientReceipt" title="Não imprimir via do cliente (Esc)">
+            ❌ Não
+          </button>
+          <button type="button" class="btn-primary-confirm-print" id="btnConfirmClientReceipt" title="Imprimir via do cliente (Enter)">
+            <span>🖨️</span> Sim, Imprimir Via
+          </button>
+        </div>
+        <div class="prompt-secondary-action">
+          <button type="button" class="btn-link-view-receipt" id="btnPromptViewFullReceipt" title="Visualizar comprovante térmico completo">
+            🔍 Visualizar Cupom Completo
           </button>
         </div>
       </div>
@@ -1359,6 +1403,6 @@
     <!-- TOAST DE NOTIFICAÇÃO -->
     <div class="toast-container" id="toastContainer"></div>
 
-  <script src="js/app.js?v=6.4"></script>
+  <script src="js/app.js?v=9.9"></script>
 </body>
 </html>

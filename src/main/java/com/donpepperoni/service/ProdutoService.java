@@ -33,7 +33,7 @@ public class ProdutoService {
     }
 
     public List<Produto> listarTodos() {
-        return produtoRepository.findAll();
+        return produtoRepository.findAllOrderByCategoriaAndOrdem();
     }
 
     public Produto buscarPorId(Long id) {
@@ -68,6 +68,7 @@ public class ProdutoService {
             produto.setAcompanhamentos(resolverAcompanhamentos(produto.getAcompanhamentos()));
         }
         produto.setFuncionario(produto.getFuncionario() != null ? produto.getFuncionario() : false);
+        produto.setOrdem(produto.getOrdem() != null ? produto.getOrdem() : 0);
         return produtoRepository.save(produto);
     }
 
@@ -79,6 +80,7 @@ public class ProdutoService {
         produtoExistente.setNome(dadosAtualizados.getNome().trim());
         produtoExistente.setPrecoBase(dadosAtualizados.getPrecoBase());
         produtoExistente.setFuncionario(dadosAtualizados.getFuncionario() != null ? dadosAtualizados.getFuncionario() : false);
+        produtoExistente.setOrdem(dadosAtualizados.getOrdem() != null ? dadosAtualizados.getOrdem() : 0);
 
         if (dadosAtualizados.getCategoria() != null && dadosAtualizados.getCategoria().getId() != null) {
             Categoria cat = categoriaRepository.findById(dadosAtualizados.getCategoria().getId())
